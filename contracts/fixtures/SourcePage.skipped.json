@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "11111111-2222-4333-8444-555555555555",
+      "url": "https://example.com/private",
+      "state": "skipped",
+      "reason_code": "noindex",
+      "reason": "The page asks not to be indexed.",
+      "page_url": null,
+      "fetched_at": "2026-11-30T10:00:30Z"
+    }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0
+}

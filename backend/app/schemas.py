@@ -53,6 +53,20 @@ class RoleRequest(Request):
     role: Role
 
 
+class SiteCreateRequest(Request):
+    origin: Annotated[str, Field(min_length=1, max_length=300)]
+    sitemap_url: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+
+
+class SiteUpdateRequest(Request):
+    origin: Annotated[str, Field(min_length=1, max_length=300)] | None = None
+    sitemap_url: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+
+
+class HostRequest(Request):
+    host: Annotated[str, Field(min_length=1, max_length=253)]
+
+
 class User(BaseModel):
     id: UUID
     email: str
@@ -120,11 +134,77 @@ class ProvisionResult(BaseModel):
     invite_url: str
 
 
+SourceState = Literal["pending", "indexed", "skipped", "failed"]
+
+
 class Site(BaseModel):
     id: UUID
     origin: str
     status: Literal["pending_verification", "active", "disabled", "deleting"]
     created_at: datetime
+    site_key: str
+    sitemap_url: str | None
+    verified_at: datetime | None
+    last_successful_sync_at: datetime | None
+
+
+class DnsChallenge(BaseModel):
+    record_type: Literal["TXT"] = "TXT"
+    record_name: str
+    record_value: str
+    expires_at: datetime
+    expired: bool
+
+
+class Host(BaseModel):
+    id: UUID
+    host: str
+    is_primary: bool
+    verified_at: datetime | None
+    challenge: DnsChallenge | None
+
+
+class SyncCounts(BaseModel):
+    discovered: int
+    pending: int
+    indexed: int
+    unchanged: int
+    skipped: int
+    failed: int
+    removed: int
+
+
+class SyncRun(BaseModel):
+    id: UUID
+    trigger: Literal["initial", "manual", "scheduled", "enabled"]
+    status: Literal["queued", "running", "succeeded", "partial", "failed", "cancelled"]
+    attempts: int
+    discovery_complete: bool | None
+    counts: SyncCounts
+    failure_code: str | None
+    failure_message: str | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    retry_at: datetime | None
+
+
+class SiteDetail(BaseModel):
+    site: Site
+    hosts: list[Host]
+    page_count: int
+    latest_sync: SyncRun | None
+    next_sync_at: datetime | None
+
+
+class Source(BaseModel):
+    id: UUID
+    url: str
+    state: SourceState
+    reason_code: str | None
+    reason: str | None
+    page_url: str | None
+    fetched_at: datetime | None
 
 
 class Page[T](BaseModel):

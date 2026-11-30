@@ -17,6 +17,7 @@ MEMBER = MEMBERS + "/{user_id}"
 INVITES = WORKSPACE + "/invitations"
 INVITE = INVITES + "/{invitation_id}"
 SITES = WORKSPACE + "/sites"
+SITE = SITES + "/{site_id}"
 OPERATOR = "/api/operator/workspaces"
 OWNER_INVITES = OPERATOR + "/{workspace_id}/owner-invitations"
 OWNER_INVITE = OWNER_INVITES + "/{invitation_id}"
@@ -30,6 +31,20 @@ WORKSPACE_CALLS = [
     ("post", INVITES, {"email": "intruder@example.com", "role": "owner"}),
     ("delete", INVITE, None),
     ("get", SITES, None),
+    ("post", SITES, {"origin": "https://intruder.example.com"}),
+    ("get", SITE, None),
+    ("patch", SITE, {"origin": "https://intruder.example.com"}),
+    ("delete", SITE, None),
+    ("post", SITE + "/disable", None),
+    ("post", SITE + "/enable", None),
+    ("post", SITE + "/hosts", {"host": "intruder.example.com"}),
+    ("delete", SITE + "/hosts/{host_id}", None),
+    ("post", SITE + "/hosts/{host_id}/challenge", None),
+    ("post", SITE + "/hosts/{host_id}/verify", None),
+    ("get", SITE + "/syncs", None),
+    ("post", SITE + "/syncs", None),
+    ("post", SITE + "/syncs/{run_id}/cancel", None),
+    ("get", SITE + "/sources", None),
 ]
 OPERATOR_CALLS = [
     ("get", OPERATOR, None),
@@ -58,10 +73,13 @@ def pending_invite(tenant):
 
 
 def snapshot(tenant):
-    return (
-        tenant.owner.call("get", MEMBERS, workspace_id=tenant.id).json(),
-        tenant.owner.call("get", INVITES, workspace_id=tenant.id).json(),
-    )
+    calls = [(MEMBERS, {}), (INVITES, {}), (SITES, {})]
+    listed = tenant.owner.call("get", SITES, workspace_id=tenant.id).json()["items"]
+    for row in listed:
+        calls += [(SITE, {"site_id": row["id"]}), (SITE + "/syncs", {"site_id": row["id"]})]
+    return [
+        tenant.owner.call("get", path, workspace_id=tenant.id, **ids).json() for path, ids in calls
+    ]
 
 
 @pytest.fixture
@@ -71,8 +89,20 @@ def two(tenant, join):
     return a, b, editor, pending_invite(b)
 
 
+@pytest.fixture
+def ids(two, site) -> dict:
+    """Identifiers of an active site (with a queued sync) owned by the second tenant."""
+    handle = site(workspace=two[1])
+    detail = handle.detail()
+    return {
+        "site_id": handle.id,
+        "host_id": detail["hosts"][0]["id"],
+        "run_id": detail["latest_sync"]["id"],
+    }
+
+
 @pytest.mark.parametrize("method,template,body", WORKSPACE_CALLS)
-def test_cross_workspace_access_is_not_found(two, method, template, body):
+def test_cross_workspace_access_is_not_found(two, ids, method, template, body):
     a, b, editor, invitation = two
     before = snapshot(b)
     response = a.owner.call(
@@ -82,6 +112,7 @@ def test_cross_workspace_access_is_not_found(two, method, template, body):
         workspace_id=b.id,
         user_id=editor.user_id,
         invitation_id=invitation,
+        **ids,
     )
     assert response.status_code == 404
     # Indistinguishable from a workspace that does not exist.
@@ -92,6 +123,7 @@ def test_cross_workspace_access_is_not_found(two, method, template, body):
         workspace_id=uuid.uuid4(),
         user_id=editor.user_id,
         invitation_id=invitation,
+        **ids,
     )
     assert ghost.json() == response.json()
     assert snapshot(b) == before
@@ -99,9 +131,13 @@ def test_cross_workspace_access_is_not_found(two, method, template, body):
 
 @pytest.mark.parametrize(
     "method,template,body",
-    [c for c in WORKSPACE_CALLS if "{user_id}" in c[1] or "{invitation_id}" in c[1]],
+    [
+        c
+        for c in WORKSPACE_CALLS
+        if any(key in c[1] for key in ("{user_id}", "{invitation_id}", "{site_id}"))
+    ],
 )
-def test_foreign_ids_inside_my_workspace_are_not_found(two, method, template, body):
+def test_foreign_ids_inside_my_workspace_are_not_found(two, ids, method, template, body):
     a, b, editor, invitation = two
     before = snapshot(b)
     response = a.owner.call(
@@ -111,13 +147,14 @@ def test_foreign_ids_inside_my_workspace_are_not_found(two, method, template, bo
         workspace_id=a.id,
         user_id=editor.user_id,
         invitation_id=invitation,
+        **ids,
     )
     assert response.status_code == 404
     assert snapshot(b) == before
 
 
 @pytest.mark.parametrize("method,template,body", WORKSPACE_CALLS + OPERATOR_CALLS)
-def test_signed_out_callers_get_nothing(two, api, method, template, body):
+def test_signed_out_callers_get_nothing(two, ids, api, method, template, body):
     _, b, editor, invitation = two
     response = api().call(
         method,
@@ -126,14 +163,16 @@ def test_signed_out_callers_get_nothing(two, api, method, template, body):
         workspace_id=b.id,
         user_id=editor.user_id,
         invitation_id=invitation,
+        **ids,
     )
     assert response.status_code == 401
 
 
 @pytest.mark.parametrize(
-    "method,template,body", [c for c in WORKSPACE_CALLS if c[1] not in (WORKSPACE, SITES)]
+    "method,template,body",
+    [c for c in WORKSPACE_CALLS if c[1] != WORKSPACE and not c[1].startswith(SITES)],
 )
-def test_editors_cannot_manage_membership(two, method, template, body):
+def test_editors_cannot_manage_membership(two, ids, method, template, body):
     _, b, editor, invitation = two
     before = snapshot(b)
     response = editor.call(
@@ -143,6 +182,7 @@ def test_editors_cannot_manage_membership(two, method, template, body):
         workspace_id=b.id,
         user_id=b.owner.user_id,
         invitation_id=invitation,
+        **ids,
     )
     assert response.status_code == 403 and error_code(response) == "forbidden"
     assert snapshot(b) == before
@@ -152,6 +192,10 @@ def test_editors_read_workspace_and_sites(two):
     _, b, editor, _ = two
     assert editor.call("get", WORKSPACE, workspace_id=b.id).json()["role"] == "editor"
     assert editor.call("get", SITES, workspace_id=b.id).json()["items"] == []
+    created = editor.call(
+        "post", SITES, workspace_id=b.id, json={"origin": "https://by-editor.example.com"}
+    )
+    assert created.status_code == 201
 
 
 def test_lists_never_mix_workspaces(two):

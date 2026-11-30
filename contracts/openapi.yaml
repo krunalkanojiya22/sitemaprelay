@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SitemapRelay API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Authoritative contract for SitemapRelay. Change this file first (see docs/api-contract.md).
 
@@ -11,6 +11,7 @@ info:
     - Every state-changing request must send an allowed Origin header.
     - Authenticated state-changing requests must also send X-CSRF-Token.
     - A workspace the caller does not belong to answers 404, never 403.
+    - Owners and editors may read and manage every site in their workspace.
 
     Pagination: list endpoints take limit (1-100, default 50) and offset (default 0).
     Errors: every non-2xx response uses the Error schema.
@@ -262,7 +263,7 @@ paths:
   /api/workspaces/{workspace_id}/sites:
     get:
       operationId: listSites
-      summary: Sites of a workspace (owner, editor). Always empty until Phase 2.
+      summary: Sites of a workspace; items is empty until one is registered
       parameters:
         - { $ref: "#/components/parameters/WorkspaceId" }
         - { $ref: "#/components/parameters/Limit" }
@@ -272,9 +273,233 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createSite
+      summary: Register a website; it stays pending until DNS ownership is proven
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SiteCreateRequest" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}:
+    get:
+      operationId: getSite
+      summary: Site with DNS instructions and latest sync
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+      responses:
+        "200": { description: Site, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateSite
+      summary: Change origin (requires verification again) or sitemap URL
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SiteUpdateRequest" } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteSite
+      summary: Retire public access now; data is removed asynchronously
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "202": { description: Deleting, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/disable:
+    post:
+      operationId: disableSite
+      summary: Close public retrieval and stop sync jobs at once
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Disabled, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/enable:
+    post:
+      operationId: enableSite
+      summary: Reopen a verified, disabled site and queue a sync
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Active, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/hosts:
+    post:
+      operationId: addHost
+      summary: Add another hostname; it needs its own verification
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/HostRequest" } } }
+      responses:
+        "201": { description: Added, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/hosts/{host_id}:
+    delete:
+      operationId: removeHost
+      summary: Remove an additional hostname and its pages
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/HostId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Removed, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/hosts/{host_id}/challenge:
+    post:
+      operationId: renewChallenge
+      summary: Issue a new DNS challenge for an unverified host
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/HostId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Renewed, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/hosts/{host_id}/verify:
+    post:
+      operationId: verifyHost
+      summary: Check the DNS TXT record
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/HostId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Verified, content: { application/json: { schema: { $ref: "#/components/schemas/SiteDetail" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "410": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/syncs:
+    get:
+      operationId: listSyncs
+      summary: Sync history, newest first
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/SyncRunPage" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: requestSync
+      summary: Queue a manual sync; returns the active run if there is one
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Already active, content: { application/json: { schema: { $ref: "#/components/schemas/SyncRun" } } } }
+        "202": { description: Queued, content: { application/json: { schema: { $ref: "#/components/schemas/SyncRun" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/syncs/{run_id}/cancel:
+    post:
+      operationId: cancelSync
+      summary: Cancel a queued or running sync
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/RunId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Cancelled, content: { application/json: { schema: { $ref: "#/components/schemas/SyncRun" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/sources:
+    get:
+      operationId: listSources
+      summary: Sitemap URLs and what happened to each
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/SourceState" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/SourcePage" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
 components:
   parameters:
     Csrf: { name: X-CSRF-Token, in: header, required: true, schema: { type: string } }
+    SiteId: { name: site_id, in: path, required: true, schema: { type: string, format: uuid } }
+    HostId: { name: host_id, in: path, required: true, schema: { type: string, format: uuid } }
+    RunId: { name: run_id, in: path, required: true, schema: { type: string, format: uuid } }
+    SourceState: { name: state, in: query, required: false, schema: { $ref: "#/components/schemas/SourceState" } }
     Limit: { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
     Offset: { name: offset, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
     WorkspaceId: { name: workspace_id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -325,7 +550,10 @@ components:
                      origin_not_allowed, forbidden, not_found, method_not_allowed, payload_too_large,
                      rate_limited, invite_not_found, invite_expired, invite_revoked, invite_used,
                      invites_disabled, invite_not_pending, sign_in_required, wrong_account,
-                     already_member, account_exists, last_owner, reset_invalid, service_unavailable]
+                     already_member, account_exists, last_owner, reset_invalid, service_unavailable,
+                     site_exists, origin_taken, invalid_origin, invalid_host, invalid_sitemap_url,
+                     invalid_state, host_exists, host_limit, challenge_expired,
+                     verification_failed, dns_unavailable, activation_disabled]
             message: { type: string }
             fields:
               type: array
@@ -421,16 +649,114 @@ components:
         workspace: { $ref: "#/components/schemas/Workspace" }
         invitation: { $ref: "#/components/schemas/Invitation" }
         invite_url: { type: string, format: uri }
+    SyncTrigger: { type: string, enum: [initial, manual, scheduled, enabled] }
+    SyncStatus: { type: string, enum: [queued, running, succeeded, partial, failed, cancelled] }
+    SourceState: { type: string, enum: [pending, indexed, skipped, failed] }
     Site:
       type: object
       additionalProperties: false
-      description: Placeholder shape; Phase 2 extends it before any site is returned.
-      required: [id, origin, status, created_at]
+      required: [id, origin, status, created_at, site_key, sitemap_url, verified_at, last_successful_sync_at]
       properties:
         id: { $ref: "#/components/schemas/Uuid" }
         origin: { type: string, format: uri }
         status: { $ref: "#/components/schemas/SiteStatus" }
         created_at: { $ref: "#/components/schemas/Timestamp" }
+        site_key: { type: string }
+        sitemap_url: { type: [string, "null"] }
+        verified_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+        last_successful_sync_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+    DnsChallenge:
+      type: object
+      additionalProperties: false
+      required: [record_type, record_name, record_value, expires_at, expired]
+      properties:
+        record_type: { type: string, enum: [TXT] }
+        record_name: { type: string }
+        record_value: { type: string }
+        expires_at: { $ref: "#/components/schemas/Timestamp" }
+        expired: { type: boolean }
+    Host:
+      type: object
+      additionalProperties: false
+      description: challenge is null once the host is verified.
+      required: [id, host, is_primary, verified_at, challenge]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        host: { type: string }
+        is_primary: { type: boolean }
+        verified_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+        challenge: { oneOf: [ { $ref: "#/components/schemas/DnsChallenge" }, { type: "null" } ] }
+    SyncCounts:
+      type: object
+      additionalProperties: false
+      description: Counts sitemap source URLs, not canonical pages. unchanged is a subset of indexed.
+      required: [discovered, pending, indexed, unchanged, skipped, failed, removed]
+      properties:
+        discovered: { type: integer, minimum: 0 }
+        pending: { type: integer, minimum: 0 }
+        indexed: { type: integer, minimum: 0 }
+        unchanged: { type: integer, minimum: 0 }
+        skipped: { type: integer, minimum: 0 }
+        failed: { type: integer, minimum: 0 }
+        removed: { type: integer, minimum: 0 }
+    SyncRun:
+      type: object
+      additionalProperties: false
+      required: [id, trigger, status, attempts, discovery_complete, counts, failure_code, failure_message, created_at, started_at, finished_at, retry_at]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        trigger: { $ref: "#/components/schemas/SyncTrigger" }
+        status: { $ref: "#/components/schemas/SyncStatus" }
+        attempts: { type: integer, minimum: 0 }
+        discovery_complete: { type: [boolean, "null"] }
+        counts: { $ref: "#/components/schemas/SyncCounts" }
+        failure_code: { type: [string, "null"] }
+        failure_message: { type: [string, "null"] }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        started_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+        finished_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+        retry_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+    SiteDetail:
+      type: object
+      additionalProperties: false
+      description: page_count counts canonical pages.
+      required: [site, hosts, page_count, latest_sync, next_sync_at]
+      properties:
+        site: { $ref: "#/components/schemas/Site" }
+        hosts: { type: array, items: { $ref: "#/components/schemas/Host" } }
+        page_count: { type: integer, minimum: 0 }
+        latest_sync: { oneOf: [ { $ref: "#/components/schemas/SyncRun" }, { type: "null" } ] }
+        next_sync_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+    Source:
+      type: object
+      additionalProperties: false
+      required: [id, url, state, reason_code, reason, page_url, fetched_at]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        url: { type: string, format: uri }
+        state: { $ref: "#/components/schemas/SourceState" }
+        reason_code: { type: [string, "null"] }
+        reason: { type: [string, "null"] }
+        page_url: { type: [string, "null"] }
+        fetched_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+    SyncRunPage:
+      type: object
+      additionalProperties: false
+      required: [items, total, limit, offset]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/SyncRun" } }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
+    SourcePage:
+      type: object
+      additionalProperties: false
+      required: [items, total, limit, offset]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Source" } }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
     MemberPage:
       type: object
       additionalProperties: false
@@ -467,6 +793,25 @@ components:
         total: { type: integer, minimum: 0 }
         limit: { type: integer }
         offset: { type: integer }
+    SiteCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [origin]
+      properties:
+        origin: { type: string, minLength: 1, maxLength: 300 }
+        sitemap_url: { type: [string, "null"], minLength: 1, maxLength: 2000 }
+    SiteUpdateRequest:
+      type: object
+      additionalProperties: false
+      description: Omitted fields are unchanged; sitemap_url null returns to automatic discovery.
+      properties:
+        origin: { type: [string, "null"], minLength: 1, maxLength: 300 }
+        sitemap_url: { type: [string, "null"], minLength: 1, maxLength: 2000 }
+    HostRequest:
+      type: object
+      additionalProperties: false
+      required: [host]
+      properties: { host: { type: string, minLength: 1, maxLength: 253 } }
     SignInRequest:
       type: object
       additionalProperties: false

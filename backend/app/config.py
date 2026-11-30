@@ -15,7 +15,26 @@ class Settings(BaseSettings):
     static_dir: Path | None = None
 
     invites_enabled: bool = True
+    activation_enabled: bool = True
+    dns_nameservers: str = ""
+    challenge_ttl_hours: int = 72
+    max_sites_per_workspace: int = 20
+    max_hosts_per_site: int = 5
+
     crawl_enabled: bool = False
+    scheduling_enabled: bool = True
+    sync_interval_hours: int = 24
+    sync_lease_seconds: int = 120
+    sync_max_attempts: int = 3
+    sync_retry_seconds: int = 60
+    crawl_delay_seconds: float = 0.5
+    crawl_timeout_seconds: float = 20.0
+    crawl_max_redirects: int = 5
+    crawl_max_urls: int = 5000
+    crawl_max_sitemaps: int = 200
+    crawl_max_sitemap_depth: int = 3
+    crawl_max_sitemap_bytes: int = 10 * 1024 * 1024
+    crawl_max_page_bytes: int = 2 * 1024 * 1024
 
     session_ttl_hours: int = 168
     session_idle_hours: int = 24
@@ -44,8 +63,9 @@ class Settings(BaseSettings):
         if self.app_env == "production":
             if any(urlsplit(o).scheme != "https" for o in self.allowed_origins):
                 raise ValueError("production requires https origins")
-            if self.crawl_enabled:
-                raise ValueError("crawling is not available before Phase 2")
+        # A lease must outlive one fetch plus the longest pause between renewals.
+        if self.sync_lease_seconds <= self.crawl_timeout_seconds + 40:
+            raise ValueError("SYNC_LEASE_SECONDS must exceed the fetch timeout by over 40s")
         return self
 
 

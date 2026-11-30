@@ -23,6 +23,7 @@ from app.main import create_app
 from app.models import User
 from app.schema_state import BACKEND_DIR
 from app.security import hash_password
+from tests.fakeweb import FakeWeb, SiteHandle, Worker
 from tests.helpers import PASSWORD, Api, email
 
 
@@ -39,7 +40,9 @@ def migrated():
 
 @pytest.fixture
 def settings() -> Settings:
-    return get_settings().model_copy(update={"auth_limit_per_ip": 10_000})
+    return get_settings().model_copy(
+        update={"auth_limit_per_ip": 10_000, "crawl_enabled": True, "crawl_delay_seconds": 0}
+    )
 
 
 @pytest.fixture
@@ -48,15 +51,41 @@ def clean(migrated):
         conn.execute(
             text(
                 "TRUNCATE users, workspaces, memberships, sessions, invitations, "
-                "password_resets, audit_events, auth_attempts"
+                "password_resets, audit_events, auth_attempts CASCADE"
             )
         )
     return migrated
 
 
 @pytest.fixture
-def app(clean, settings):
-    return create_app(settings)
+def app(clean, settings, web):
+    application = create_app(settings)
+    application.state.txt_lookup = web.txt_lookup
+    return application
+
+
+@pytest.fixture
+def web() -> FakeWeb:
+    return FakeWeb()
+
+
+@pytest.fixture
+def site(tenant, web):
+    """Register a site on the fixture web, verified and active unless asked otherwise."""
+
+    def make(host: str = "docs.example.com", workspace=None, verify: bool = True) -> SiteHandle:
+        handle = SiteHandle.register(workspace or tenant(), web, host)
+        if verify:
+            handle.verify()
+        return handle
+
+    return make
+
+
+@pytest.fixture
+def worker(clean, settings, web):
+    """Run queued syncs in-process against the fixture web."""
+    return Worker(clean, settings, web)
 
 
 @pytest.fixture

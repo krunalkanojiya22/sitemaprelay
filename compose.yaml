@@ -8,7 +8,10 @@ x-app: &app
     PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8000}
     EXTRA_ALLOWED_ORIGINS: ${EXTRA_ALLOWED_ORIGINS:-}
     INVITES_ENABLED: ${INVITES_ENABLED:-true}
-    CRAWL_ENABLED: "false"
+    CRAWL_ENABLED: ${CRAWL_ENABLED:-true}
+    SCHEDULING_ENABLED: ${SCHEDULING_ENABLED:-true}
+    ACTIVATION_ENABLED: ${ACTIVATION_ENABLED:-true}
+    DNS_NAMESERVERS: ${DNS_NAMESERVERS:-}
     OLLAMA_URL: http://ollama:11434
 
 services:
@@ -53,18 +56,33 @@ services:
     networks: [internal, edge]
     restart: unless-stopped
 
+  # Owns the worker's network namespace and holds its outbound firewall.
+  worker-net:
+    build: ./docker/worker-firewall
+    image: sitemaprelay-worker-firewall:local
+    cap_add: [NET_ADMIN]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/firewall-ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    networks: [internal, egress]
+    restart: unless-stopped
+
   worker:
     <<: *app
     pull_policy: never # built by the migrate service
     command: ["python", "-m", "app.worker"]
+    network_mode: "service:worker-net"
     depends_on:
       migrate: { condition: service_completed_successfully }
+      worker-net: { condition: service_healthy, restart: true }
     healthcheck:
-      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.path.getmtime('/tmp/worker-heartbeat') > 45)"]
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.path.getmtime('/tmp/worker-heartbeat') > 150)"]
       interval: 10s
       timeout: 5s
       retries: 3
-    networks: [internal]
+    stop_grace_period: 30s
     restart: unless-stopped
 
   ollama:
@@ -92,10 +110,12 @@ services:
       retries: 30
 
 networks:
-  # No route to the outside world: database, worker and model server.
+  # No route to the outside world: database and model server.
   internal:
     internal: true
   edge: {}
+  # Outbound only, for the worker, behind its firewall.
+  egress: {}
 
 volumes:
   db-data: {}

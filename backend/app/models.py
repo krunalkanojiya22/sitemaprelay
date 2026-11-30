@@ -1,8 +1,19 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func, text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -131,3 +142,189 @@ class AuthAttempt(Base):
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     window_start: Mapped[datetime] = mapped_column(Timestamp, primary_key=True, index=True)
     count: Mapped[int]
+
+
+def site_id_column(**kwargs) -> Mapped[uuid.UUID]:
+    return mapped_column(ForeignKey("sites.id", ondelete="CASCADE"), **kwargs)
+
+
+class Site(Base):
+    __tablename__ = "sites"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending_verification', 'active', 'disabled', 'deleting')", name="status"
+        ),
+        CheckConstraint("status != 'active' OR verified_at IS NOT NULL", name="active_verified"),
+        # One active site per origin across every workspace.
+        Index(
+            "uq_sites_active_origin",
+            "origin",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+        Index(
+            "uq_sites_workspace_origin",
+            "workspace_id",
+            "origin",
+            unique=True,
+            postgresql_where=text("status != 'deleting'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), index=True
+    )
+    site_key: Mapped[str] = mapped_column(String(64), unique=True)
+    origin: Mapped[str] = mapped_column(String(300))
+    sitemap_url: Mapped[str | None] = mapped_column(String(2000))
+    status: Mapped[str] = mapped_column(String(24))
+    # Bumped whenever running jobs must stop publishing.
+    generation: Mapped[int] = mapped_column(default=1, server_default=text("1"))
+    verified_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    next_sync_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    last_successful_sync_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    created_at: Mapped[datetime] = created()
+
+
+class SiteHost(Base):
+    __tablename__ = "site_hosts"
+    __table_args__ = (
+        UniqueConstraint("site_id", "host"),
+        Index(
+            "uq_site_hosts_primary",
+            "site_id",
+            unique=True,
+            postgresql_where=text("is_primary"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = pk()
+    site_id: Mapped[uuid.UUID] = site_id_column()
+    host: Mapped[str] = mapped_column(String(253))
+    is_primary: Mapped[bool]
+    token: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(Timestamp)
+    verified_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    created_at: Mapped[datetime] = created()
+
+
+class Page(Base):
+    __tablename__ = "pages"
+    __table_args__ = (UniqueConstraint("site_id", "id"), UniqueConstraint("site_id", "url"))
+
+    id: Mapped[uuid.UUID] = pk()
+    site_id: Mapped[uuid.UUID] = site_id_column()
+    url: Mapped[str] = mapped_column(String(2000))
+    title: Mapped[str] = mapped_column(String(300))
+    headings: Mapped[list] = mapped_column(JSONB)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    snippet_limit: Mapped[int | None]
+    last_indexed_at: Mapped[datetime] = mapped_column(Timestamp)
+
+
+class Source(Base):
+    """A URL listed in the sitemap. Several sources can share one canonical page."""
+
+    __tablename__ = "sources"
+    __table_args__ = (
+        UniqueConstraint("site_id", "id"),
+        UniqueConstraint("site_id", "url"),
+        ForeignKeyConstraint(["site_id", "page_id"], ["pages.site_id", "pages.id"]),
+        CheckConstraint("state IN ('pending', 'indexed', 'skipped', 'failed')", name="state"),
+        Index("ix_sources_site_id_canonical_url", "site_id", "canonical_url"),
+        Index("ix_sources_site_id_page_id", "site_id", "page_id"),
+    )
+
+    id: Mapped[uuid.UUID] = pk()
+    site_id: Mapped[uuid.UUID] = site_id_column()
+    url: Mapped[str] = mapped_column(String(2000))
+    state: Mapped[str] = mapped_column(String(16))
+    reason_code: Mapped[str | None] = mapped_column(String(64))
+    page_id: Mapped[uuid.UUID | None]
+    # The last eligible copy; kept through temporary failures.
+    canonical_url: Mapped[str | None] = mapped_column(String(2000))
+    document: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    content_hash: Mapped[str | None] = mapped_column(String(64))
+    extractor_version: Mapped[int | None]
+    etag: Mapped[str | None] = mapped_column(String(500))
+    last_modified: Mapped[str | None] = mapped_column(String(100))
+    fetched_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    listed_run_id: Mapped[uuid.UUID | None]  # latest discovery that listed the URL
+    processed_run_id: Mapped[uuid.UUID | None]  # latest run that counted an outcome
+
+
+class Passage(Base):
+    __tablename__ = "passages"
+    __table_args__ = (
+        UniqueConstraint("site_id", "id"),
+        ForeignKeyConstraint(
+            ["site_id", "page_id"], ["pages.site_id", "pages.id"], ondelete="CASCADE"
+        ),
+        Index("ix_passages_site_id_page_id", "site_id", "page_id"),
+        Index("ix_passages_search_vector", "search_vector", postgresql_using="gin"),
+    )
+
+    id: Mapped[uuid.UUID] = pk()
+    site_id: Mapped[uuid.UUID] = site_id_column()
+    page_id: Mapped[uuid.UUID]
+    ordinal: Mapped[int]
+    heading: Mapped[str] = mapped_column(String(300))
+    text: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    search_vector: Mapped[str] = mapped_column(TSVECTOR)
+
+
+class EmbeddingTask(Base):
+    """Passages waiting for an embedding (consumed in Phase 3)."""
+
+    __tablename__ = "embedding_tasks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["site_id", "passage_id"], ["passages.site_id", "passages.id"], ondelete="CASCADE"
+        ),
+    )
+
+    site_id: Mapped[uuid.UUID] = site_id_column(primary_key=True)
+    passage_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = created()
+
+
+class SyncRun(Base):
+    __tablename__ = "sync_runs"
+    __table_args__ = (
+        CheckConstraint("trigger IN ('initial', 'manual', 'scheduled', 'enabled')", name="trigger"),
+        CheckConstraint(
+            "status IN ('queued', 'running', 'succeeded', 'partial', 'failed', 'cancelled')",
+            name="status",
+        ),
+        Index(
+            "uq_sync_runs_active_site",
+            "site_id",
+            unique=True,
+            postgresql_where=text("status IN ('queued', 'running')"),
+        ),
+        Index("ix_sync_runs_site_id_created_at", "site_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = pk()
+    site_id: Mapped[uuid.UUID] = site_id_column()
+    generation: Mapped[int]
+    trigger: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16))
+    attempts: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    run_after: Mapped[datetime] = mapped_column(Timestamp)
+    lease_token: Mapped[str | None] = mapped_column(String(64))
+    lease_expires_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    discovery_complete: Mapped[bool | None]
+    discovered: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    indexed: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    unchanged: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    skipped: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    failed: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    removed: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    failure_code: Mapped[str | None] = mapped_column(String(64))
+    failure_message: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = created()
+    started_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    finished_at: Mapped[datetime | None] = mapped_column(Timestamp)

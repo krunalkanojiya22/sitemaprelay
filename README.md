@@ -3,8 +3,8 @@
 Makes a website searchable for people and AI agents from its sitemap. The build order is in
 [plans/V1-DEVELOPMENT-PLAN.md](plans/V1-DEVELOPMENT-PLAN.md).
 
-**Status: Phase 1 (platform and accounts).** Invitations, sign-in, workspaces, roles and the
-dashboard shell work. Site registration, crawling and search are not built yet.
+**Status: Phase 2 (onboarding and indexing).** Accounts, workspaces, DNS verification,
+sitemap crawling, indexing and sync history work. Search is not built yet.
 
 ## Requirements
 
@@ -35,7 +35,8 @@ Sign in, open **Operator**, create a workspace and send the owner the one-time l
 | `contracts/` | Authoritative OpenAPI contract and fixtures |
 | `backend/` | FastAPI app, worker, CLI, Alembic migrations, tests |
 | `frontend/` | React dashboard (Vite, Tailwind, shadcn/ui) |
-| `docs/` | Access rules, contract policy, operations, Phase 1 evidence |
+| `docker/` | Worker network firewall |
+| `docs/` | Access rules, contract policy, [indexing](docs/indexing.md), operations, phase evidence |
 
 For frontend development, run the stack, add `EXTRA_ALLOWED_ORIGINS=http://localhost:5173`
 to `.env`, run `make up`, then `npm run dev` in `frontend/`.

@@ -114,7 +114,7 @@ def test_request_bodies_match_the_contract(settings):
             body = served["paths"][path][method]["requestBody"]["content"]["application/json"]
             actual = served["components"]["schemas"][body["schema"]["$ref"].rsplit("/", 1)[1]]
             assert set(actual["properties"]) == set(declared["properties"]), path
-            assert set(actual.get("required", [])) == set(declared["required"]), path
+            assert set(actual.get("required", [])) == set(declared.get("required", [])), path
 
 
 def test_models_match_migrations(migrated):

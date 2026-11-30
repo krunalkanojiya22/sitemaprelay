@@ -1,5 +1,4 @@
 import { CopyIcon } from "lucide-react"
-import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -9,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { copyText } from "@/lib/copy"
 
 export interface IssuedLink {
   email: string
@@ -16,15 +16,6 @@ export interface IssuedLink {
 }
 
 export function InviteLinkDialog({ link, onClose }: { link?: IssuedLink; onClose: () => void }) {
-  async function copy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url)
-      toast.success("Link copied")
-    } catch {
-      toast.error("Copying is blocked. Select the link and copy it.")
-    }
-  }
-
   return (
     <Dialog open={!!link} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -41,7 +32,7 @@ export function InviteLinkDialog({ link, onClose }: { link?: IssuedLink; onClose
             value={link?.url ?? ""}
             onFocus={(e) => e.currentTarget.select()}
           />
-          <Button onClick={() => link && void copy(link.url)}>
+          <Button onClick={() => link && void copyText(link.url, "Link")}>
             <CopyIcon />
             Copy
           </Button>

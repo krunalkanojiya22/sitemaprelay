@@ -105,11 +105,3 @@ def revoke_invitation(workspace_id: uuid.UUID, invitation_id: uuid.UUID, auth: O
     identity.revoke_invitation(db, auth.user, workspace_id, invitation_id)
     db.commit()
     return Response(status_code=204)
-
-
-@router.get("/sites")
-def list_sites(
-    workspace_id: uuid.UUID, access: MemberAccess, page: Pagination
-) -> schemas.Page[schemas.Site]:
-    # Phase 2 adds sites. Owners and editors can both read this list.
-    return schemas.Page(items=[], total=0, limit=page.limit, offset=page.offset)

@@ -290,8 +290,182 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sites of a workspace (owner, editor). Always empty until Phase 2. */
+        /** Sites of a workspace; items is empty until one is registered */
         get: operations["listSites"];
+        put?: never;
+        /** Register a website; it stays pending until DNS ownership is proven */
+        post: operations["createSite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Site with DNS instructions and latest sync */
+        get: operations["getSite"];
+        put?: never;
+        post?: never;
+        /** Retire public access now; data is removed asynchronously */
+        delete: operations["deleteSite"];
+        options?: never;
+        head?: never;
+        /** Change origin (requires verification again) or sitemap URL */
+        patch: operations["updateSite"];
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close public retrieval and stop sync jobs at once */
+        post: operations["disableSite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a verified, disabled site and queue a sync */
+        post: operations["enableSite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/hosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add another hostname; it needs its own verification */
+        post: operations["addHost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/hosts/{host_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an additional hostname and its pages */
+        delete: operations["removeHost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/hosts/{host_id}/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a new DNS challenge for an unverified host */
+        post: operations["renewChallenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/hosts/{host_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the DNS TXT record */
+        post: operations["verifyHost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/syncs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sync history, newest first */
+        get: operations["listSyncs"];
+        put?: never;
+        /** Queue a manual sync; returns the active run if there is one */
+        post: operations["requestSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/syncs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a queued or running sync */
+        post: operations["cancelSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sitemap URLs and what happened to each */
+        get: operations["listSources"];
         put?: never;
         post?: never;
         delete?: never;
@@ -333,7 +507,7 @@ export interface components {
         Error: {
             error: {
                 /** @enum {string} */
-                code: "validation_error" | "bad_request" | "unauthenticated" | "invalid_credentials" | "csrf_failed" | "origin_not_allowed" | "forbidden" | "not_found" | "method_not_allowed" | "payload_too_large" | "rate_limited" | "invite_not_found" | "invite_expired" | "invite_revoked" | "invite_used" | "invites_disabled" | "invite_not_pending" | "sign_in_required" | "wrong_account" | "already_member" | "account_exists" | "last_owner" | "reset_invalid" | "service_unavailable";
+                code: "validation_error" | "bad_request" | "unauthenticated" | "invalid_credentials" | "csrf_failed" | "origin_not_allowed" | "forbidden" | "not_found" | "method_not_allowed" | "payload_too_large" | "rate_limited" | "invite_not_found" | "invite_expired" | "invite_revoked" | "invite_used" | "invites_disabled" | "invite_not_pending" | "sign_in_required" | "wrong_account" | "already_member" | "account_exists" | "last_owner" | "reset_invalid" | "service_unavailable" | "site_exists" | "origin_taken" | "invalid_origin" | "invalid_host" | "invalid_sitemap_url" | "invalid_state" | "host_exists" | "host_limit" | "challenge_expired" | "verification_failed" | "dns_unavailable" | "activation_disabled";
                 message: string;
                 fields?: {
                     field: string;
@@ -400,13 +574,92 @@ export interface components {
             /** Format: uri */
             invite_url: string;
         };
-        /** @description Placeholder shape; Phase 2 extends it before any site is returned. */
+        /** @enum {string} */
+        SyncTrigger: "initial" | "manual" | "scheduled" | "enabled";
+        /** @enum {string} */
+        SyncStatus: "queued" | "running" | "succeeded" | "partial" | "failed" | "cancelled";
+        /** @enum {string} */
+        SourceState: "pending" | "indexed" | "skipped" | "failed";
         Site: {
             id: components["schemas"]["Uuid"];
             /** Format: uri */
             origin: string;
             status: components["schemas"]["SiteStatus"];
             created_at: components["schemas"]["Timestamp"];
+            site_key: string;
+            sitemap_url: string | null;
+            verified_at: components["schemas"]["Timestamp"] | null;
+            last_successful_sync_at: components["schemas"]["Timestamp"] | null;
+        };
+        DnsChallenge: {
+            /** @enum {string} */
+            record_type: "TXT";
+            record_name: string;
+            record_value: string;
+            expires_at: components["schemas"]["Timestamp"];
+            expired: boolean;
+        };
+        /** @description challenge is null once the host is verified. */
+        Host: {
+            id: components["schemas"]["Uuid"];
+            host: string;
+            is_primary: boolean;
+            verified_at: components["schemas"]["Timestamp"] | null;
+            challenge: components["schemas"]["DnsChallenge"] | null;
+        };
+        /** @description Counts sitemap source URLs, not canonical pages. unchanged is a subset of indexed. */
+        SyncCounts: {
+            discovered: number;
+            pending: number;
+            indexed: number;
+            unchanged: number;
+            skipped: number;
+            failed: number;
+            removed: number;
+        };
+        SyncRun: {
+            id: components["schemas"]["Uuid"];
+            trigger: components["schemas"]["SyncTrigger"];
+            status: components["schemas"]["SyncStatus"];
+            attempts: number;
+            discovery_complete: boolean | null;
+            counts: components["schemas"]["SyncCounts"];
+            failure_code: string | null;
+            failure_message: string | null;
+            created_at: components["schemas"]["Timestamp"];
+            started_at: components["schemas"]["Timestamp"] | null;
+            finished_at: components["schemas"]["Timestamp"] | null;
+            retry_at: components["schemas"]["Timestamp"] | null;
+        };
+        /** @description page_count counts canonical pages. */
+        SiteDetail: {
+            site: components["schemas"]["Site"];
+            hosts: components["schemas"]["Host"][];
+            page_count: number;
+            latest_sync: components["schemas"]["SyncRun"] | null;
+            next_sync_at: components["schemas"]["Timestamp"] | null;
+        };
+        Source: {
+            id: components["schemas"]["Uuid"];
+            /** Format: uri */
+            url: string;
+            state: components["schemas"]["SourceState"];
+            reason_code: string | null;
+            reason: string | null;
+            page_url: string | null;
+            fetched_at: components["schemas"]["Timestamp"] | null;
+        };
+        SyncRunPage: {
+            items: components["schemas"]["SyncRun"][];
+            total: number;
+            limit: number;
+            offset: number;
+        };
+        SourcePage: {
+            items: components["schemas"]["Source"][];
+            total: number;
+            limit: number;
+            offset: number;
         };
         MemberPage: {
             items: components["schemas"]["Member"][];
@@ -431,6 +684,18 @@ export interface components {
             total: number;
             limit: number;
             offset: number;
+        };
+        SiteCreateRequest: {
+            origin: string;
+            sitemap_url?: string | null;
+        };
+        /** @description Omitted fields are unchanged; sitemap_url null returns to automatic discovery. */
+        SiteUpdateRequest: {
+            origin?: string | null;
+            sitemap_url?: string | null;
+        };
+        HostRequest: {
+            host: string;
         };
         SignInRequest: {
             email: components["schemas"]["Email"];
@@ -494,6 +759,10 @@ export interface components {
     };
     parameters: {
         Csrf: string;
+        SiteId: string;
+        HostId: string;
+        RunId: string;
+        SourceState: components["schemas"]["SourceState"];
         Limit: number;
         Offset: number;
         WorkspaceId: string;
@@ -1021,6 +1290,450 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SitePage"];
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    createSite: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    getSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Site */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    deleteSite: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleting */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    updateSite: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    disableSite: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disabled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    enableSite: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    addHost: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostRequest"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    removeHost: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+                host_id: components["parameters"]["HostId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    renewChallenge: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+                host_id: components["parameters"]["HostId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Renewed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    verifyHost: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+                host_id: components["parameters"]["HostId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteDetail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            410: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    listSyncs: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                offset?: components["parameters"]["Offset"];
+            };
+            header?: never;
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRunPage"];
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    requestSync: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Already active */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRun"];
+                };
+            };
+            /** @description Queued */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRun"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+        };
+    };
+    cancelSync: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+                run_id: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRun"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    listSources: {
+        parameters: {
+            query?: {
+                state?: components["parameters"]["SourceState"];
+                limit?: components["parameters"]["Limit"];
+                offset?: components["parameters"]["Offset"];
+            };
+            header?: never;
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcePage"];
                 };
             };
             401: components["responses"]["Error"];

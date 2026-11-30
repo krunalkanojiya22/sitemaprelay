@@ -8,7 +8,7 @@
 | View all workspace names and owner counts | yes | no | no |
 | View members and invitations | no | yes | no |
 | Invite, change roles, remove members, revoke invitations | no | yes | no |
-| View sites (manage them from Phase 2) | no | yes | yes |
+| Add, verify, disable, delete and sync every site in the workspace | no | yes | yes |
 
 Operator is an account flag, not a membership. An operator needs a membership like anyone
 else to open a workspace. Editors cover **every** site in their workspace; there are no
@@ -50,4 +50,6 @@ compromised, use the link straight away. The note is kept in the audit log.
 ## Audit
 
 `audit_events` records provisioning, invitation creation, revocation and redemption, role
-changes, removals, operator grants and password resets. Read it with SQL.
+changes, removals, operator grants, password resets, and site creation, verification,
+activation, disabling, deletion, origin, sitemap and hostname changes, and cancelled syncs.
+Read it with SQL.

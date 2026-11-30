@@ -8,6 +8,7 @@ import { MembersPage } from "@/pages/members"
 import { OperatorPage } from "@/pages/operator"
 import { ResetPasswordPage } from "@/pages/reset-password"
 import { SignInPage } from "@/pages/sign-in"
+import { SitePage } from "@/pages/site"
 import { SitesPage } from "@/pages/sites"
 import { WorkspaceLayout } from "@/pages/workspace"
 import { WorkspacesPage } from "@/pages/workspaces"
@@ -26,6 +27,7 @@ export function App() {
             <Route path="w/:workspaceId" element={<WorkspaceLayout />}>
               <Route index element={<Navigate replace to="sites" />} />
               <Route path="sites" element={<SitesPage />} />
+              <Route path="sites/:siteId" element={<SitePage />} />
               <Route path="members" element={<MembersPage />} />
             </Route>
             <Route
