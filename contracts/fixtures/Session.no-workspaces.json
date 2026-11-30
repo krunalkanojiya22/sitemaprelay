@@ -1,0 +1,11 @@
+{
+  "user": {
+    "id": "0c9d2a54-6f3e-4b8a-8d17-5a2e9f4c7b30",
+    "email": "operator@example.com",
+    "display_name": "Operator",
+    "is_operator": true
+  },
+  "memberships": [],
+  "csrf_token": "fixture-csrf",
+  "expires_at": "2026-12-07T10:00:00Z"
+}

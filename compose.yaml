@@ -1,0 +1,101 @@
+name: sitemaprelay
+
+x-app: &app
+  image: sitemaprelay-app:local
+  environment: &app-env
+    APP_ENV: ${APP_ENV:-development}
+    DATABASE_URL: postgresql+psycopg://sitemaprelay:${POSTGRES_PASSWORD:?run make bootstrap}@db:5432/sitemaprelay
+    PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8000}
+    INVITES_ENABLED: ${INVITES_ENABLED:-true}
+    CRAWL_ENABLED: "false"
+    OLLAMA_URL: http://ollama:11434
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg17-trixie
+    environment:
+      POSTGRES_USER: sitemaprelay
+      POSTGRES_DB: sitemaprelay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make bootstrap}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # TCP, so the temporary init server (socket only) does not count as ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sitemaprelay", "-d", "sitemaprelay"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [internal]
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+    restart: "no"
+
+  web:
+    <<: *app
+    pull_policy: never # built by the migrate service
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+    networks: [internal, edge]
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    pull_policy: never # built by the migrate service
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.path.getmtime('/tmp/worker-heartbeat') > 45)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks: [internal]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.19
+    volumes:
+      - ollama-models:/root/.ollama
+    networks: [internal]
+    restart: unless-stopped
+
+  test-db:
+    profiles: [test]
+    image: pgvector/pgvector:0.8.7-pg17-trixie
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: sitemaprelay_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "test", "-d", "sitemaprelay_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+networks:
+  # No route to the outside world: database, worker and model server.
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  db-data: {}
+  ollama-models: {}

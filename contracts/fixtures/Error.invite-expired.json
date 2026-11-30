@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invite_expired",
+    "message": "This invitation has expired."
+  }
+}

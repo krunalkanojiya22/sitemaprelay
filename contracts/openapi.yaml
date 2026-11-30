@@ -1,0 +1,520 @@
+openapi: 3.1.0
+info:
+  title: SitemapRelay API
+  version: 1.0.0
+  description: |
+    Authoritative contract for SitemapRelay. Change this file first (see docs/api-contract.md).
+
+    Access rules
+    - Roles: platform operator (account flag), workspace owner, workspace editor.
+    - Authentication is a server-side session in an HttpOnly cookie.
+    - Every state-changing request must send an allowed Origin header.
+    - Authenticated state-changing requests must also send X-CSRF-Token.
+    - A workspace the caller does not belong to answers 404, never 403.
+
+    Pagination: list endpoints take limit (1-100, default 50) and offset (default 0).
+    Errors: every non-2xx response uses the Error schema.
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Process liveness
+      responses:
+        "200": { description: Alive, content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } } }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Database and schema readiness
+      responses:
+        "200": { description: Ready, content: { application/json: { schema: { $ref: "#/components/schemas/Readiness" } } } }
+        "503": { description: Not ready, content: { application/json: { schema: { $ref: "#/components/schemas/Readiness" } } } }
+  /api/auth/session:
+    get:
+      operationId: getSession
+      summary: Current session
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/auth/sign-in:
+    post:
+      operationId: signIn
+      summary: Sign in and rotate the session
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SignInRequest" } } }
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/auth/sign-out:
+    post:
+      operationId: signOut
+      summary: Revoke the current session
+      parameters: [ { $ref: "#/components/parameters/Csrf" } ]
+      responses:
+        "204": { description: Signed out }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/invitations/preview:
+    post:
+      operationId: previewInvitation
+      summary: Describe an invitation before redeeming it
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TokenRequest" } } }
+      responses:
+        "200": { description: Redeemable invitation, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationPreview" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "410": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/invitations/redeem:
+    post:
+      operationId: redeemInvitation
+      summary: Redeem an invitation once
+      description: |
+        A new account sends display_name and password. An existing account must already be
+        signed in as the invited email and send its CSRF token; it sends the token only.
+      parameters: [ { name: X-CSRF-Token, in: header, required: false, schema: { type: string } } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RedeemRequest" } } }
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "410": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/password-reset:
+    post:
+      operationId: resetPassword
+      summary: Use an operator-issued reset link; revokes every session of the account
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PasswordResetRequest" } } }
+      responses:
+        "204": { description: Password changed }
+        "403": { $ref: "#/components/responses/Error" }
+        "410": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/operator/workspaces:
+    get:
+      operationId: listAllWorkspaces
+      summary: Operator view of all workspaces
+      parameters: [ { $ref: "#/components/parameters/Limit" }, { $ref: "#/components/parameters/Offset" } ]
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/OperatorWorkspacePage" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: provisionWorkspace
+      summary: Create a workspace and a one-time owner invitation
+      parameters: [ { $ref: "#/components/parameters/Csrf" } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ProvisionRequest" } } }
+      responses:
+        "201": { description: Provisioned, content: { application/json: { schema: { $ref: "#/components/schemas/ProvisionResult" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/operator/workspaces/{workspace_id}/owner-invitations:
+    post:
+      operationId: createOwnerInvitation
+      summary: Issue another owner invitation
+      parameters: [ { $ref: "#/components/parameters/WorkspaceId" }, { $ref: "#/components/parameters/Csrf" } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/EmailRequest" } } }
+      responses:
+        "201": { $ref: "#/components/responses/IssuedInvitation" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/operator/workspaces/{workspace_id}/owner-invitations/{invitation_id}:
+    delete:
+      operationId: revokeOwnerInvitation
+      summary: Revoke an unused owner invitation
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/InvitationId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "204": { description: Revoked }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}:
+    get:
+      operationId: getWorkspace
+      summary: Workspace as seen by a member
+      parameters: [ { $ref: "#/components/parameters/WorkspaceId" } ]
+      responses:
+        "200": { description: Workspace, content: { application/json: { schema: { $ref: "#/components/schemas/Membership" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/members:
+    get:
+      operationId: listMembers
+      summary: Members (owner)
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/MemberPage" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/members/{user_id}:
+    patch:
+      operationId: updateMemberRole
+      summary: Change a role (owner); the last owner is protected
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RoleRequest" } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/Member" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: removeMember
+      summary: Remove a member (owner); the last owner is protected
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "204": { description: Removed }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/invitations:
+    get:
+      operationId: listInvitations
+      summary: Invitations (owner)
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationPage" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createInvitation
+      summary: Invite a member (owner); supersedes a pending invitation for the same email
+      parameters: [ { $ref: "#/components/parameters/WorkspaceId" }, { $ref: "#/components/parameters/Csrf" } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/InvitationRequest" } } }
+      responses:
+        "201": { $ref: "#/components/responses/IssuedInvitation" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/invitations/{invitation_id}:
+    delete:
+      operationId: revokeInvitation
+      summary: Revoke an unused invitation (owner)
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/InvitationId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "204": { description: Revoked }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites:
+    get:
+      operationId: listSites
+      summary: Sites of a workspace (owner, editor). Always empty until Phase 2.
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/SitePage" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    Csrf: { name: X-CSRF-Token, in: header, required: true, schema: { type: string } }
+    Limit: { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+    Offset: { name: offset, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
+    WorkspaceId: { name: workspace_id, in: path, required: true, schema: { type: string, format: uuid } }
+    UserId: { name: user_id, in: path, required: true, schema: { type: string, format: uuid } }
+    InvitationId: { name: invitation_id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error: { description: Error, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Session: { description: Session, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
+    IssuedInvitation: { description: Issued; the link is shown only once, content: { application/json: { schema: { $ref: "#/components/schemas/IssuedInvitation" } } } }
+  schemas:
+    Uuid: { type: string, format: uuid }
+    Timestamp: { type: string, format: date-time }
+    Email: { type: string, format: email, maxLength: 254 }
+    Role: { type: string, enum: [owner, editor] }
+    InvitationStatus: { type: string, enum: [pending, redeemed, revoked, expired] }
+    SiteStatus: { type: string, enum: [pending_verification, active, disabled, deleting] }
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties: { status: { type: string, enum: [ok] } }
+    Readiness:
+      type: object
+      additionalProperties: false
+      required: [status, checks]
+      properties:
+        status: { type: string, enum: [ready, not_ready] }
+        checks:
+          type: object
+          additionalProperties: false
+          required: [database, schema]
+          properties:
+            database: { type: string, enum: [ok, unavailable] }
+            schema: { type: string, enum: [ok, unavailable] }
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [validation_error, bad_request, unauthenticated, invalid_credentials, csrf_failed,
+                     origin_not_allowed, forbidden, not_found, method_not_allowed, payload_too_large,
+                     rate_limited, invite_not_found, invite_expired, invite_revoked, invite_used,
+                     invites_disabled, invite_not_pending, sign_in_required, wrong_account,
+                     already_member, account_exists, last_owner, reset_invalid, service_unavailable]
+            message: { type: string }
+            fields:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [field, message]
+                properties: { field: { type: string }, message: { type: string } }
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, email, display_name, is_operator]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        email: { $ref: "#/components/schemas/Email" }
+        display_name: { type: string }
+        is_operator: { type: boolean }
+    Workspace:
+      type: object
+      additionalProperties: false
+      required: [id, name, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        name: { type: string }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+    Membership:
+      type: object
+      additionalProperties: false
+      required: [workspace, role]
+      properties:
+        workspace: { $ref: "#/components/schemas/Workspace" }
+        role: { $ref: "#/components/schemas/Role" }
+    Session:
+      type: object
+      additionalProperties: false
+      required: [user, memberships, csrf_token, expires_at]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+        memberships: { type: array, items: { $ref: "#/components/schemas/Membership" } }
+        csrf_token: { type: string }
+        expires_at: { $ref: "#/components/schemas/Timestamp" }
+    Member:
+      type: object
+      additionalProperties: false
+      required: [user_id, email, display_name, role, joined_at]
+      properties:
+        user_id: { $ref: "#/components/schemas/Uuid" }
+        email: { $ref: "#/components/schemas/Email" }
+        display_name: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        joined_at: { $ref: "#/components/schemas/Timestamp" }
+    Invitation:
+      type: object
+      additionalProperties: false
+      required: [id, email, role, status, created_at, expires_at]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        email: { $ref: "#/components/schemas/Email" }
+        role: { $ref: "#/components/schemas/Role" }
+        status: { $ref: "#/components/schemas/InvitationStatus" }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        expires_at: { $ref: "#/components/schemas/Timestamp" }
+    IssuedInvitation:
+      type: object
+      additionalProperties: false
+      required: [invitation, invite_url]
+      properties:
+        invitation: { $ref: "#/components/schemas/Invitation" }
+        invite_url: { type: string, format: uri }
+    InvitationPreview:
+      type: object
+      additionalProperties: false
+      required: [email, role, workspace_name, account_exists, expires_at]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+        role: { $ref: "#/components/schemas/Role" }
+        workspace_name: { type: string }
+        account_exists: { type: boolean }
+        expires_at: { $ref: "#/components/schemas/Timestamp" }
+    OperatorWorkspace:
+      type: object
+      additionalProperties: false
+      required: [workspace, owner_count, pending_owner_invitations]
+      properties:
+        workspace: { $ref: "#/components/schemas/Workspace" }
+        owner_count: { type: integer, minimum: 0 }
+        pending_owner_invitations: { type: array, items: { $ref: "#/components/schemas/Invitation" } }
+    ProvisionResult:
+      type: object
+      additionalProperties: false
+      required: [workspace, invitation, invite_url]
+      properties:
+        workspace: { $ref: "#/components/schemas/Workspace" }
+        invitation: { $ref: "#/components/schemas/Invitation" }
+        invite_url: { type: string, format: uri }
+    Site:
+      type: object
+      additionalProperties: false
+      description: Placeholder shape; Phase 2 extends it before any site is returned.
+      required: [id, origin, status, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        origin: { type: string, format: uri }
+        status: { $ref: "#/components/schemas/SiteStatus" }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+    MemberPage:
+      type: object
+      additionalProperties: false
+      required: [items, total, limit, offset]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Member" } }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
+    InvitationPage:
+      type: object
+      additionalProperties: false
+      required: [items, total, limit, offset]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Invitation" } }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
+    OperatorWorkspacePage:
+      type: object
+      additionalProperties: false
+      required: [items, total, limit, offset]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/OperatorWorkspace" } }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
+    SitePage:
+      type: object
+      additionalProperties: false
+      required: [items, total, limit, offset]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Site" } }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
+    SignInRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+        password: { type: string, minLength: 1, maxLength: 128 }
+    TokenRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties: { token: { type: string, minLength: 1, maxLength: 200 } }
+    RedeemRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 200 }
+        display_name: { type: [string, "null"], minLength: 1, maxLength: 80 }
+        password: { type: [string, "null"], minLength: 12, maxLength: 128 }
+    PasswordResetRequest:
+      type: object
+      additionalProperties: false
+      required: [token, password]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 200 }
+        password: { type: string, minLength: 12, maxLength: 128 }
+    ProvisionRequest:
+      type: object
+      additionalProperties: false
+      required: [name, owner_email]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        owner_email: { $ref: "#/components/schemas/Email" }
+    EmailRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties: { email: { $ref: "#/components/schemas/Email" } }
+    InvitationRequest:
+      type: object
+      additionalProperties: false
+      required: [email, role]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+        role: { $ref: "#/components/schemas/Role" }
+    RoleRequest:
+      type: object
+      additionalProperties: false
+      required: [role]
+      properties: { role: { $ref: "#/components/schemas/Role" } }
