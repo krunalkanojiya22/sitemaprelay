@@ -1,4 +1,4 @@
-.PHONY: bootstrap up down logs test test-backend test-frontend test-db clean-stack operator reset-password
+.PHONY: model evaluate bootstrap up down logs test test-backend test-frontend test-db clean-stack operator reset-password
 
 bootstrap:
 	./scripts/bootstrap.sh
@@ -6,7 +6,11 @@ bootstrap:
 	cd frontend && npm ci --no-audit --no-fund
 
 up: bootstrap
-	docker compose up -d --build --wait db web worker ollama
+	docker compose up -d --build --wait db web worker embedder ollama
+
+# Download the pinned embedding model (once; needs internet access).
+model: bootstrap
+	docker compose --profile model run --rm ollama-pull
 
 down:
 	docker compose down
@@ -28,7 +32,12 @@ test-frontend:
 # DESTROYS local database and model volumes, then starts from empty.
 clean-stack: bootstrap
 	docker compose --profile test down -v --remove-orphans
-	docker compose up -d --build --wait db web worker ollama
+	docker compose up -d --build --wait db web worker embedder ollama
+
+# Judge keyword against hybrid search: make evaluate SITE_KEY=sk_... QUERIES=eval/set.json
+evaluate:
+	@test -n "$(SITE_KEY)" -a -n "$(QUERIES)" || (echo "usage: make evaluate SITE_KEY=sk_... QUERIES=file.json"; exit 1)
+	docker compose exec -T web python -m app.cli evaluate --site-key "$(SITE_KEY)" < "$(QUERIES)"
 
 operator:
 	@test -n "$(EMAIL)" || (echo "usage: make operator EMAIL=you@example.com"; exit 1)

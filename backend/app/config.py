@@ -4,10 +4,13 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import model_validator
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    # Compose passes unset variables as empty strings; those mean "use the default".
+    model_config = SettingsConfigDict(env_ignore_empty=True)
+
     app_env: Literal["development", "test", "production"] = "development"
     database_url: str
     public_origin: str = "http://localhost:8000"
@@ -20,6 +23,21 @@ class Settings(BaseSettings):
     challenge_ttl_hours: int = 72
     max_sites_per_workspace: int = 20
     max_hosts_per_site: int = 5
+
+    search_window_seconds: int = 60
+    search_limit_per_caller: int = 60
+    search_limit_per_site: int = 600
+
+    hybrid_enabled: bool = True
+    ollama_url: str = "http://ollama:11434"
+    # One active model configuration. Changing the dimension needs a migration.
+    embedding_model: str = "nomic-embed-text:v1.5"
+    embedding_revision: str = "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+    embedding_batch_size: int = 16
+    embedding_timeout_seconds: float = 120.0
+    query_embedding_timeout_seconds: float = 2.0
+    model_retry_seconds: float = 15.0
+    semantic_min_similarity: float = 0.60
 
     crawl_enabled: bool = False
     scheduling_enabled: bool = True

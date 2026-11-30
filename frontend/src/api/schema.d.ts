@@ -474,6 +474,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/sites/{site_key}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search one active site; one result per canonical page */
+        get: operations["publicSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -631,8 +648,37 @@ export interface components {
             finished_at: components["schemas"]["Timestamp"] | null;
             retry_at: components["schemas"]["Timestamp"] | null;
         };
+        /** @enum {string} */
+        RetrievalMode: "keyword" | "hybrid";
+        /** @enum {string} */
+        IndexStatus: "ready" | "indexing" | "empty";
+        /** @description Text fields are plain text, never HTML. excerpt is null when the page forbids excerpts. */
+        SearchResult: {
+            title: string;
+            /** Format: uri */
+            url: string;
+            excerpt: string | null;
+            last_indexed_at: components["schemas"]["Timestamp"];
+        };
+        SearchResponse: {
+            /** Format: uri */
+            site_origin: string;
+            query: string;
+            mode: components["schemas"]["RetrievalMode"];
+            index_status: components["schemas"]["IndexStatus"];
+            results: components["schemas"]["SearchResult"][];
+        };
+        /** @description Semantic coverage and search counts for the last 7 days. */
+        SearchInfo: {
+            passages: number;
+            embedded_passages: number;
+            hybrid_searches: number;
+            keyword_searches: number;
+            fallbacks: number;
+        };
         /** @description page_count counts canonical pages. */
         SiteDetail: {
+            search: components["schemas"]["SearchInfo"];
             site: components["schemas"]["Site"];
             hosts: components["schemas"]["Host"][];
             page_count: number;
@@ -1739,6 +1785,36 @@ export interface operations {
             401: components["responses"]["Error"];
             404: components["responses"]["Error"];
             422: components["responses"]["Error"];
+        };
+    };
+    publicSearch: {
+        parameters: {
+            query: {
+                /** @description 1 to 256 characters after trimming */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                site_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Results (possibly empty) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
         };
     };
 }

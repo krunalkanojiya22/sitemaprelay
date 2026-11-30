@@ -13,6 +13,10 @@ x-app: &app
     ACTIVATION_ENABLED: ${ACTIVATION_ENABLED:-true}
     DNS_NAMESERVERS: ${DNS_NAMESERVERS:-}
     OLLAMA_URL: http://ollama:11434
+    HYBRID_ENABLED: ${HYBRID_ENABLED:-true}
+    SEMANTIC_MIN_SIMILARITY: ${SEMANTIC_MIN_SIMILARITY:-}
+    SEARCH_LIMIT_PER_CALLER: ${SEARCH_LIMIT_PER_CALLER:-}
+    SEARCH_LIMIT_PER_SITE: ${SEARCH_LIMIT_PER_SITE:-}
 
 services:
   db:
@@ -84,6 +88,35 @@ services:
       retries: 3
     stop_grace_period: 30s
     restart: unless-stopped
+
+  # The single embedding worker. It reaches only the database and the model server.
+  embedder:
+    <<: *app
+    pull_policy: never # built by the migrate service
+    command: ["python", "-m", "app.embedder"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.path.getmtime('/tmp/embedder-heartbeat') > 200)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks: [internal]
+    restart: unless-stopped
+
+  # One-off model download into the shared volume. The running server stays private.
+  ollama-pull:
+    profiles: [model]
+    image: ollama/ollama:0.40.19
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        ollama serve >/tmp/serve.log 2>&1 &
+        until ollama list >/dev/null 2>&1; do sleep 1; done;
+        ollama pull nomic-embed-text:v1.5
+    volumes:
+      - ollama-models:/root/.ollama
+    networks: [egress]
 
   ollama:
     image: ollama/ollama:0.40.19

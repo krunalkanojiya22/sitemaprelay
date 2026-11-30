@@ -26,5 +26,12 @@
   ],
   "page_count": 0,
   "latest_sync": null,
-  "next_sync_at": null
+  "next_sync_at": null,
+  "search": {
+    "passages": 0,
+    "embedded_passages": 0,
+    "hybrid_searches": 0,
+    "keyword_searches": 0,
+    "fallbacks": 0
+  }
 }

@@ -9,6 +9,7 @@ import hashlib
 import uuid
 
 from sqlalchemy import delete, func, literal_column, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, defer
 
 from app.crawl.policy import host_of
@@ -66,6 +67,7 @@ def _republish_one(db: Session, site_id: uuid.UUID, url: str, now) -> None:
             title=document["title"],
             headings=document["headings"],
             content_hash="",
+            search_vector=_page_vector(document),
             snippet_limit=document["snippet_limit"],
             last_indexed_at=now,
         )
@@ -76,6 +78,7 @@ def _republish_one(db: Session, site_id: uuid.UUID, url: str, now) -> None:
         page.headings = document["headings"]
         page.snippet_limit = document["snippet_limit"]
         page.content_hash = winner.content_hash
+        page.search_vector = _page_vector(document)
         _write_passages(db, page, document)
     page.last_indexed_at = now
     # Sources that no longer point here must let go of the page.
@@ -101,6 +104,27 @@ def _vector(title: str, heading: str, text: str):
     return weighted(title, "A").op("||")(weighted(heading, "B")).op("||")(weighted(text, "C"))
 
 
+def _page_vector(document: dict):
+    body = " ".join(item["text"] for item in document["passages"])
+    return _vector(document["title"], " ".join(document["headings"]), body)
+
+
+def embedding_input(title: str, heading: str, text: str) -> str:
+    return f"{title}\n{heading}\n{text}"
+
+
+def embedding_hash(title: str, heading: str, text: str) -> str:
+    return hashlib.sha256(embedding_input(title, heading, text).encode()).hexdigest()
+
+
+def queue_embedding(db: Session, site_id: uuid.UUID, passage_id: uuid.UUID) -> None:
+    db.execute(
+        insert(EmbeddingTask)
+        .values(site_id=site_id, passage_id=passage_id)
+        .on_conflict_do_update(index_elements=["site_id", "passage_id"], set_={"attempts": 0})
+    )
+
+
 def _write_passages(db: Session, page: Page, document: dict) -> None:
     """Replace changed passages; unchanged ones keep their id (and later their embedding)."""
     existing: dict[str, list[Passage]] = {}
@@ -113,10 +137,15 @@ def _write_passages(db: Session, page: Page, document: dict) -> None:
     for ordinal, item in enumerate(document["passages"]):
         digest = _digest(item["heading"], item["text"])
         vector = _vector(page.title, item["heading"], item["text"])
+        embed = embedding_hash(page.title, item["heading"], item["text"])
         if existing.get(digest):
             row = existing[digest].pop(0)
             row.ordinal = ordinal
             row.search_vector = vector  # the title may have changed
+            if row.embed_hash != embed:
+                row.embed_hash = embed
+                db.flush()
+                queue_embedding(db, page.site_id, row.id)
             continue
         row = Passage(
             id=uuid.uuid4(),
@@ -126,11 +155,12 @@ def _write_passages(db: Session, page: Page, document: dict) -> None:
             heading=item["heading"],
             text=item["text"],
             content_hash=digest,
+            embed_hash=embed,
             search_vector=vector,
         )
         db.add(row)
         db.flush()
-        db.add(EmbeddingTask(site_id=page.site_id, passage_id=row.id))
+        queue_embedding(db, page.site_id, row.id)
     stale = [row.id for rows in existing.values() for row in rows]
     if stale:
         db.execute(delete(Passage).where(Passage.id.in_(stale)))

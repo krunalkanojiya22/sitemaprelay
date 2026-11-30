@@ -2,6 +2,7 @@
 
 import argparse
 import getpass
+import json
 import sys
 
 from pydantic import TypeAdapter, ValidationError
@@ -11,7 +12,9 @@ from sqlalchemy.orm import Session
 from app import identity, schemas
 from app.config import get_settings
 from app.db import get_engine
+from app.embeddings import Embedder
 from app.errors import ApiError
+from app.evaluate import evaluate
 from app.models import User
 from app.security import hash_password, normalize_email
 
@@ -80,6 +83,15 @@ def reset_password(db: Session, args) -> None:
     print(f"one-time reset link for {user.email} (shown once):\n{url}")
 
 
+def evaluate_search(db: Session, args) -> None:
+    settings = get_settings()
+    if args.min_similarity is not None:
+        settings = settings.model_copy(update={"semantic_min_similarity": args.min_similarity})
+    queries = json.load(sys.stdin)["queries"]
+    report = evaluate(db, settings, Embedder(settings), args.site_key, queries)
+    print(json.dumps(report, indent=2))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -100,6 +112,11 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--email", required=True)
     rp.add_argument("--verified-by", required=True)
     rp.set_defaults(run=reset_password)
+
+    ev = commands.add_parser("evaluate", help="judge search on a query set read from stdin")
+    ev.add_argument("--site-key", required=True)
+    ev.add_argument("--min-similarity", type=float)
+    ev.set_defaults(run=evaluate_search)
     return parser
 
 

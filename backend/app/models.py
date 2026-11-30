@@ -1,6 +1,7 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -20,6 +21,7 @@ from app.db import Base
 
 ROLE_CHECK = "role IN ('owner', 'editor')"
 Timestamp = DateTime(timezone=True)
+EMBEDDING_DIMENSION = 768
 
 
 def pk() -> Mapped[uuid.UUID]:
@@ -211,7 +213,11 @@ class SiteHost(Base):
 
 class Page(Base):
     __tablename__ = "pages"
-    __table_args__ = (UniqueConstraint("site_id", "id"), UniqueConstraint("site_id", "url"))
+    __table_args__ = (
+        UniqueConstraint("site_id", "id"),
+        UniqueConstraint("site_id", "url"),
+        Index("ix_pages_search_vector", "search_vector", postgresql_using="gin"),
+    )
 
     id: Mapped[uuid.UUID] = pk()
     site_id: Mapped[uuid.UUID] = site_id_column()
@@ -220,6 +226,8 @@ class Page(Base):
     headings: Mapped[list] = mapped_column(JSONB)
     content_hash: Mapped[str] = mapped_column(String(64))
     snippet_limit: Mapped[int | None]
+    # Weighted title (A), headings (B) and body (C).
+    search_vector: Mapped[str] = mapped_column(TSVECTOR)
     last_indexed_at: Mapped[datetime] = mapped_column(Timestamp)
 
 
@@ -272,11 +280,13 @@ class Passage(Base):
     heading: Mapped[str] = mapped_column(String(300))
     text: Mapped[str] = mapped_column(Text)
     content_hash: Mapped[str] = mapped_column(String(64))
+    # Hash of exactly what is embedded (title, heading, text); older vectors never match.
+    embed_hash: Mapped[str] = mapped_column(String(64))
     search_vector: Mapped[str] = mapped_column(TSVECTOR)
 
 
 class EmbeddingTask(Base):
-    """Passages waiting for an embedding (consumed in Phase 3)."""
+    """Passages waiting for an embedding."""
 
     __tablename__ = "embedding_tasks"
     __table_args__ = (
@@ -287,7 +297,39 @@ class EmbeddingTask(Base):
 
     site_id: Mapped[uuid.UUID] = site_id_column(primary_key=True)
     passage_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    attempts: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     created_at: Mapped[datetime] = created()
+
+
+class PassageEmbedding(Base):
+    __tablename__ = "passage_embeddings"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["site_id", "passage_id"], ["passages.site_id", "passages.id"], ondelete="CASCADE"
+        ),
+    )
+
+    site_id: Mapped[uuid.UUID] = site_id_column(primary_key=True)
+    passage_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    model: Mapped[str] = mapped_column(String(100))
+    revision: Mapped[str] = mapped_column(String(100))
+    input_hash: Mapped[str] = mapped_column(String(64))
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSION))
+    created_at: Mapped[datetime] = created()
+
+
+class SearchStat(Base):
+    """Daily search counts per site. Queries themselves are never stored."""
+
+    __tablename__ = "search_stats"
+    __table_args__ = (CheckConstraint("mode IN ('keyword', 'hybrid')", name="mode"),)
+
+    site_id: Mapped[uuid.UUID] = site_id_column(primary_key=True)
+    day: Mapped[date] = mapped_column(primary_key=True)
+    mode: Mapped[str] = mapped_column(String(16), primary_key=True)
+    # Why semantic retrieval was not used; "none" when nothing went wrong.
+    fallback: Mapped[str] = mapped_column(String(32), primary_key=True)
+    count: Mapped[int]
 
 
 class SyncRun(Base):

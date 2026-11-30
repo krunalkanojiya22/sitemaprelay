@@ -52,21 +52,25 @@ def create_site(
 ) -> schemas.SiteDetail:
     site = sites.create(db, settings, access[0].user, workspace_id, body.origin, body.sitemap_url)
     db.commit()
-    return views.site_detail(db, site)
+    return views.site_detail(db, settings, site)
 
 
 @router.get("/{site_id}")
 def get_site(
-    workspace_id: uuid.UUID, site_id: uuid.UUID, access: MemberAccess, db: Db
+    workspace_id: uuid.UUID,
+    site_id: uuid.UUID,
+    access: MemberAccess,
+    db: Db,
+    settings: Config,
 ) -> schemas.SiteDetail:
-    return views.site_detail(db, sites.get(db, workspace_id, site_id))
+    return views.site_detail(db, settings, sites.get(db, workspace_id, site_id))
 
 
-def _change(db, access, workspace_id, site_id, action) -> schemas.SiteDetail:
+def _change(db, settings, access, workspace_id, site_id, action) -> schemas.SiteDetail:
     site = sites.lock(db, access[0].user, workspace_id, site_id)
     action(site)
     db.commit()
-    return views.site_detail(db, site)
+    return views.site_detail(db, settings, site)
 
 
 @router.patch("/{site_id}")
@@ -81,6 +85,7 @@ def update_site(
     changes = body.model_dump(exclude_unset=True)
     return _change(
         db,
+        settings,
         access,
         workspace_id,
         site_id,
@@ -90,17 +95,27 @@ def update_site(
 
 @router.delete("/{site_id}", status_code=202)
 def delete_site(
-    workspace_id: uuid.UUID, site_id: uuid.UUID, access: MemberAccess, db: Db
+    workspace_id: uuid.UUID,
+    site_id: uuid.UUID,
+    access: MemberAccess,
+    db: Db,
+    settings: Config,
 ) -> schemas.SiteDetail:
-    return _change(db, access, workspace_id, site_id, lambda s: sites.retire(db, access[0].user, s))
+    return _change(
+        db, settings, access, workspace_id, site_id, lambda s: sites.retire(db, access[0].user, s)
+    )
 
 
 @router.post("/{site_id}/disable")
 def disable_site(
-    workspace_id: uuid.UUID, site_id: uuid.UUID, access: MemberAccess, db: Db
+    workspace_id: uuid.UUID,
+    site_id: uuid.UUID,
+    access: MemberAccess,
+    db: Db,
+    settings: Config,
 ) -> schemas.SiteDetail:
     return _change(
-        db, access, workspace_id, site_id, lambda s: sites.disable(db, access[0].user, s)
+        db, settings, access, workspace_id, site_id, lambda s: sites.disable(db, access[0].user, s)
     )
 
 
@@ -114,6 +129,7 @@ def enable_site(
 ) -> schemas.SiteDetail:
     return _change(
         db,
+        settings,
         access,
         workspace_id,
         site_id,
@@ -132,6 +148,7 @@ def add_host(
 ) -> schemas.SiteDetail:
     return _change(
         db,
+        settings,
         access,
         workspace_id,
         site_id,
@@ -146,9 +163,11 @@ def remove_host(
     host_id: uuid.UUID,
     access: MemberAccess,
     db: Db,
+    settings: Config,
 ) -> schemas.SiteDetail:
     return _change(
         db,
+        settings,
         access,
         workspace_id,
         site_id,
@@ -167,6 +186,7 @@ def renew_challenge(
 ) -> schemas.SiteDetail:
     return _change(
         db,
+        settings,
         access,
         workspace_id,
         site_id,
@@ -187,7 +207,7 @@ def verify_host(
     site = sites.get(db, workspace_id, site_id)
     row = sites.host_row(db, site, host_id)
     if row.verified_at:
-        return views.site_detail(db, site)
+        return views.site_detail(db, settings, site)
     sites.require_activation_enabled(settings)
     sites.require_open_challenge(site, row)
     ratelimit.hit(settings, f"verify:{host_id}", 20)
@@ -216,7 +236,7 @@ def verify_host(
             raise ApiError(422, "verification_failed", "The challenge changed. Use the new record.")
         sites.confirm_host(db, settings, access[0].user, site, current)
 
-    return _change(db, access, workspace_id, site_id, confirm)
+    return _change(db, settings, access, workspace_id, site_id, confirm)
 
 
 @router.get("/{site_id}/syncs")

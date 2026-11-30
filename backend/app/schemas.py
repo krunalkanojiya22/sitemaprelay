@@ -189,7 +189,31 @@ class SyncRun(BaseModel):
     retry_at: datetime | None
 
 
+class SearchResult(BaseModel):
+    title: str
+    url: str
+    excerpt: str | None
+    last_indexed_at: datetime
+
+
+class SearchResponse(BaseModel):
+    site_origin: str
+    query: str
+    mode: Literal["keyword", "hybrid"]
+    index_status: Literal["ready", "indexing", "empty"]
+    results: list[SearchResult]
+
+
+class SearchInfo(BaseModel):
+    passages: int
+    embedded_passages: int
+    hybrid_searches: int
+    keyword_searches: int
+    fallbacks: int
+
+
 class SiteDetail(BaseModel):
+    search: SearchInfo
     site: Site
     hosts: list[Host]
     page_count: int

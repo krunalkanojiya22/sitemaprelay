@@ -10,12 +10,14 @@
 | `worker-net` | Holds the worker's network and outbound firewall | internal and egress |
 | `worker` | Runs syncs and cleanup (see [indexing](indexing.md)) | shares `worker-net` |
 | `ollama` | Model server, no published port | internal |
+| `embedder` | Creates passage vectors (see [search](search.md)) | internal |
+| `ollama-pull` | One-off model download (`make model`) | egress |
 
 `/healthz` reports the process is alive. `/readyz` reports database and schema readiness
 and deliberately ignores Ollama.
 
 The internal network has no route out. The worker reaches the internet only through the
-firewalled `worker-net`. The Phase 3 model download still needs a bootstrap step.
+firewalled `worker-net`. The model is downloaded by `make model`.
 
 After recreating `worker-net`, recreate `worker` too (`make up` does this).
 

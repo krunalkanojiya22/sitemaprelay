@@ -2,6 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import identity, models, schemas, sites
+from app.config import Settings
 from app.security import csrf_token
 
 
@@ -88,7 +89,39 @@ def sync_run(row: models.SyncRun) -> schemas.SyncRun:
     )
 
 
-def site_detail(db: Session, row: models.Site) -> schemas.SiteDetail:
+def search_info(db: Session, settings: Settings, site_id) -> schemas.SearchInfo:
+    passage, vector = models.Passage, models.PassageEmbedding
+    passages = db.scalar(
+        select(func.count()).select_from(passage).where(passage.site_id == site_id)
+    )
+    embedded = db.scalar(
+        select(func.count())
+        .select_from(passage)
+        .join(vector, (vector.site_id == passage.site_id) & (vector.passage_id == passage.id))
+        .where(
+            passage.site_id == site_id,
+            vector.input_hash == passage.embed_hash,
+            vector.model == settings.embedding_model,
+            vector.revision == settings.embedding_revision,
+        )
+    )
+    stat = models.SearchStat
+    rows = db.execute(
+        select(stat.mode, stat.fallback, func.sum(stat.count))
+        .where(stat.site_id == site_id, stat.day > func.current_date() - 7)
+        .group_by(stat.mode, stat.fallback)
+    ).all()
+    return schemas.SearchInfo(
+        passages=passages,
+        embedded_passages=embedded,
+        hybrid_searches=sum(n for mode, _, n in rows if mode == "hybrid"),
+        keyword_searches=sum(n for mode, _, n in rows if mode == "keyword"),
+        # Semantic retrieval was wanted but could not be used.
+        fallbacks=sum(n for _, why, n in rows if why not in ("none", "disabled")),
+    )
+
+
+def site_detail(db: Session, settings: Settings, row: models.Site) -> schemas.SiteDetail:
     pages = db.scalar(
         select(func.count()).select_from(models.Page).where(models.Page.site_id == row.id)
     )
@@ -99,6 +132,7 @@ def site_detail(db: Session, row: models.Site) -> schemas.SiteDetail:
         .limit(1)
     )
     return schemas.SiteDetail(
+        search=search_info(db, settings, row.id),
         site=site(row),
         hosts=[host(h) for h in sites.hosts_of(db, row.id)],
         page_count=pages,

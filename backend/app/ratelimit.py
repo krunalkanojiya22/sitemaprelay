@@ -10,15 +10,15 @@ from app.models import AuthAttempt
 from app.security import hash_token
 
 
-def _window(settings: Settings, now: datetime) -> datetime:
-    size = settings.auth_window_seconds
+def _window(size: int, now: datetime) -> datetime:
     return datetime.fromtimestamp(int(now.timestamp()) // size * size, UTC)
 
 
-def hit(settings: Settings, key: str, limit: int) -> None:
+def hit(settings: Settings, key: str, limit: int, window: int | None = None) -> None:
     """Count one attempt in its own transaction, so failed requests still count."""
     now = datetime.now(UTC)
-    start = _window(settings, now)
+    size = window or settings.auth_window_seconds
+    start = _window(size, now)
     statement = (
         insert(AuthAttempt)
         .values(key=hash_token(key), window_start=start, count=1)
@@ -30,14 +30,15 @@ def hit(settings: Settings, key: str, limit: int) -> None:
     with get_engine().begin() as conn:
         count = conn.execute(statement).scalar_one()
         if count == 1:
-            stale = now - timedelta(seconds=settings.auth_window_seconds * 4)
+            # Keep long enough for the longest window sharing this table.
+            stale = now - timedelta(seconds=max(size, settings.auth_window_seconds) * 4)
             conn.execute(delete(AuthAttempt).where(AuthAttempt.window_start < stale))
     if count > limit:
-        retry = int(start.timestamp() + settings.auth_window_seconds - now.timestamp()) + 1
+        retry = int(start.timestamp() + size - now.timestamp()) + 1
         raise ApiError(
             429,
             "rate_limited",
-            "Too many attempts. Try again later.",
+            "Too many requests. Try again later.",
             {"Retry-After": str(retry)},
         )
 

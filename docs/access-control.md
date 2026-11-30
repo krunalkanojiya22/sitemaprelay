@@ -23,6 +23,9 @@ per-site assignments in v1.
 - Demoting or removing someone revokes the pending invitations they issued; removal also
   revokes pending invitations to their email.
 
+Search under `/api/public/` needs no account: anyone with a site key can search an active
+site's indexed pages.
+
 ## Authentication
 
 - Passwords: Argon2id, 12 to 128 characters.

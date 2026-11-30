@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router"
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router"
 import { SessionProvider } from "@/auth/SessionProvider"
 import { RequireSession } from "@/components/layout"
 import { EmptyState } from "@/components/states"
@@ -7,17 +7,28 @@ import { InvitePage } from "@/pages/invite"
 import { MembersPage } from "@/pages/members"
 import { OperatorPage } from "@/pages/operator"
 import { ResetPasswordPage } from "@/pages/reset-password"
+import { SearchPage } from "@/pages/search"
 import { SignInPage } from "@/pages/sign-in"
 import { SitePage } from "@/pages/site"
 import { SitesPage } from "@/pages/sites"
 import { WorkspaceLayout } from "@/pages/workspace"
 import { WorkspacesPage } from "@/pages/workspaces"
 
+function Dashboard() {
+  return (
+    <SessionProvider>
+      <Outlet />
+    </SessionProvider>
+  )
+}
+
 export function App() {
   return (
     <BrowserRouter>
-      <SessionProvider>
-        <Routes>
+      <Routes>
+        {/* Public: visitors have no account, so no session is requested. */}
+        <Route path="search/:siteKey" element={<SearchPage />} />
+        <Route element={<Dashboard />}>
           <Route path="sign-in" element={<SignInPage />} />
           <Route path="invite" element={<InvitePage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
@@ -35,9 +46,9 @@ export function App() {
               element={<EmptyState title="Not found" description="This page does not exist." />}
             />
           </Route>
-        </Routes>
-        <Toaster />
-      </SessionProvider>
+        </Route>
+      </Routes>
+      <Toaster />
     </BrowserRouter>
   )
 }

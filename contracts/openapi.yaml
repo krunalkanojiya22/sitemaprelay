@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SitemapRelay API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     Authoritative contract for SitemapRelay. Change this file first (see docs/api-contract.md).
 
@@ -12,6 +12,8 @@ info:
     - Authenticated state-changing requests must also send X-CSRF-Token.
     - A workspace the caller does not belong to answers 404, never 403.
     - Owners and editors may read and manage every site in their workspace.
+    - /api/public/ needs no session. Only active sites answer; unknown, unverified,
+      disabled and deleted sites are all 404. Limits apply per caller and per site.
 
     Pagination: list endpoints take limit (1-100, default 50) and offset (default 0).
     Errors: every non-2xx response uses the Error schema.
@@ -493,6 +495,20 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
+  /api/public/sites/{site_key}/search:
+    get:
+      operationId: publicSearch
+      summary: Search one active site; one result per canonical page
+      parameters:
+        - { name: site_key, in: path, required: true, schema: { type: string } }
+        - { name: q, in: query, required: true, description: 1 to 256 characters after trimming, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 20, default: 10 } }
+      responses:
+        "200": { description: Results (possibly empty), content: { application/json: { schema: { $ref: "#/components/schemas/SearchResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
 components:
   parameters:
     Csrf: { name: X-CSRF-Token, in: header, required: true, schema: { type: string } }
@@ -716,12 +732,46 @@ components:
         started_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
         finished_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
         retry_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+    RetrievalMode: { type: string, enum: [keyword, hybrid] }
+    IndexStatus: { type: string, enum: [ready, indexing, empty] }
+    SearchResult:
+      type: object
+      additionalProperties: false
+      description: Text fields are plain text, never HTML. excerpt is null when the page forbids excerpts.
+      required: [title, url, excerpt, last_indexed_at]
+      properties:
+        title: { type: string }
+        url: { type: string, format: uri }
+        excerpt: { type: [string, "null"], maxLength: 300 }
+        last_indexed_at: { $ref: "#/components/schemas/Timestamp" }
+    SearchResponse:
+      type: object
+      additionalProperties: false
+      required: [site_origin, query, mode, index_status, results]
+      properties:
+        site_origin: { type: string, format: uri }
+        query: { type: string }
+        mode: { $ref: "#/components/schemas/RetrievalMode" }
+        index_status: { $ref: "#/components/schemas/IndexStatus" }
+        results: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/SearchResult" } }
+    SearchInfo:
+      type: object
+      additionalProperties: false
+      description: Semantic coverage and search counts for the last 7 days.
+      required: [passages, embedded_passages, hybrid_searches, keyword_searches, fallbacks]
+      properties:
+        passages: { type: integer, minimum: 0 }
+        embedded_passages: { type: integer, minimum: 0 }
+        hybrid_searches: { type: integer, minimum: 0 }
+        keyword_searches: { type: integer, minimum: 0 }
+        fallbacks: { type: integer, minimum: 0 }
     SiteDetail:
       type: object
       additionalProperties: false
       description: page_count counts canonical pages.
-      required: [site, hosts, page_count, latest_sync, next_sync_at]
+      required: [site, hosts, page_count, latest_sync, next_sync_at, search]
       properties:
+        search: { $ref: "#/components/schemas/SearchInfo" }
         site: { $ref: "#/components/schemas/Site" }
         hosts: { type: array, items: { $ref: "#/components/schemas/Host" } }
         page_count: { type: integer, minimum: 0 }

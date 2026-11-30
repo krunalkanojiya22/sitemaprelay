@@ -1,0 +1,221 @@
+{
+ "site": "https://parthsoni.in",
+ "judged": "2026-11-30",
+ "notes": "Written from page titles and headings before any search results were seen. Judgements are Claude's and unreviewed by the site owner.",
+ "queries": [
+  {
+   "q": "CSS grid",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/css-grid-mental-model/"
+   ]
+  },
+  {
+   "q": "WordPress",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+    "https://parthsoni.in/services/",
+    "https://parthsoni.in/",
+    "https://parthsoni.in/about/"
+   ]
+  },
+  {
+   "q": "accessibility",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/accessibility-is-not-optional/"
+   ]
+  },
+  {
+   "q": "Framer",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/from-figma-to-framer/",
+    "https://parthsoni.in/services/",
+    "https://parthsoni.in/"
+   ]
+  },
+  {
+   "q": "colour theory",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/blog/color-theory-for-developers/"
+   ]
+  },
+  {
+   "q": "freelance",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/blog/a-freelancers-first-year/",
+    "https://parthsoni.in/about/",
+    "https://parthsoni.in/blog/"
+   ]
+  },
+  {
+   "q": "portfolio",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/portfolio/"
+   ]
+  },
+  {
+   "q": "scope creep",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/blog/a-freelancers-first-year/"
+   ]
+  },
+  {
+   "q": "how do I make my website load quicker",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+    "https://parthsoni.in/services/"
+   ]
+  },
+  {
+   "q": "can blind people use my page with a screen reader",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/accessibility-is-not-optional/"
+   ]
+  },
+  {
+   "q": "choosing a palette when you are not artistic",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/color-theory-for-developers/"
+   ]
+  },
+  {
+   "q": "tips for someone who just started working for themselves",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/blog/a-freelancers-first-year/"
+   ]
+  },
+  {
+   "q": "who can build a website for my business in Gujarat",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://parthsoni.in/services/",
+    "https://parthsoni.in/",
+    "https://parthsoni.in/about/"
+   ]
+  },
+  {
+   "q": "making an interface less cluttered",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/blog/designing-with-restraint/"
+   ]
+  },
+  {
+   "q": "persuading readers without being pushy",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/blog/writing-that-converts/"
+   ]
+  },
+  {
+   "q": "turning a mockup into a live site without losing detail",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/blog/from-figma-to-framer/"
+   ]
+  },
+  {
+   "q": "arranging elements into rows and columns",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/blog/css-grid-mental-model/"
+   ]
+  },
+  {
+   "q": "examples of previous client projects",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://parthsoni.in/portfolio/"
+   ]
+  },
+  {
+   "q": "sourdough bread recipe",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "cheap flights to Tokyo",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "how to train a puppy",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "mortgage interest rates in Canada",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "kubernetes ingress controller yaml",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "knitting patterns for beginners",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "premier league football results",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "symptoms of vitamin D deficiency",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "best hiking boots for winter",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "iPhone battery replacement cost",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  }
+ ]
+}

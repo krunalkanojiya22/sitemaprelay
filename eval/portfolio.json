@@ -1,0 +1,310 @@
+{
+ "site": "https://krunalkanojiya.com",
+ "judged": "2026-11-30",
+ "notes": "Written from page titles and headings before any search results were seen. Judgements are Claude's and unreviewed by the site owner.",
+ "queries": [
+  {
+   "q": "HNSW algorithm",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/hnsw-algorithm-explained"
+   ]
+  },
+  {
+   "q": "product quantization",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/product-quantization-explained"
+   ]
+  },
+  {
+   "q": "pgvector PostgreSQL",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/pgvector-postgresql-guide",
+    "https://krunalkanojiya.com/blog/pgvector-vs-pinecone"
+   ]
+  },
+  {
+   "q": "KV cache",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/kv-cache-explained"
+   ]
+  },
+  {
+   "q": "bubble sort Rust",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/bubble-sort-algorithm",
+    "https://krunalkanojiya.com/blog/recursive-bubble-sort-algorithm",
+    "https://krunalkanojiya.com/blog/bubble-sort-vs-selection-sort-vs-insertion-sort"
+   ]
+  },
+  {
+   "q": "Mosaic AI Agent Framework",
+   "type": "exact",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/mosaic-ai-agent-framework"
+   ]
+  },
+  {
+   "q": "IVF index",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/ivf-index-explained"
+   ]
+  },
+  {
+   "q": "Pinecone vs Qdrant",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/pinecone-vs-qdrant",
+    "https://krunalkanojiya.com/blog/pinecone-vs-weaviate-vs-milvus-vs-qdrant"
+   ]
+  },
+  {
+   "q": "TurboQuant",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained"
+   ]
+  },
+  {
+   "q": "merge sort",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/merge-sort-algorithm"
+   ]
+  },
+  {
+   "q": "Lakebase LTAP",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/lakebase-ltap-explained"
+   ]
+  },
+  {
+   "q": "cross-encoders",
+   "type": "exact",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/dual-encoders-vs-cross-encoders-search-pipeline",
+    "https://krunalkanojiya.com/blog/rag-reranking-explained"
+   ]
+  },
+  {
+   "q": "how do I split documents into pieces before retrieval",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag"
+   ]
+  },
+  {
+   "q": "why does my chatbot give wrong answers even though it looks things up",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/why-rag-fails"
+   ]
+  },
+  {
+   "q": "turning words into numbers so computers understand meaning",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/what-are-embeddings",
+    "https://krunalkanojiya.com/blog/embeddings-representation-learning",
+    "https://krunalkanojiya.com/blog/how-embeddings-work-in-rag"
+   ]
+  },
+  {
+   "q": "should I retrain the model or just give it my documents",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/rag-vs-fine-tuning"
+   ]
+  },
+  {
+   "q": "reading scanned files and spreadsheets in a document into a knowledge base",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/pdf-ingestion-for-rag"
+   ]
+  },
+  {
+   "q": "how can a search engine combine keyword matching with meaning",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/hybrid-search-for-rag",
+    "https://krunalkanojiya.com/blog/rag-vs-traditional-search",
+    "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search"
+   ]
+  },
+  {
+   "q": "what makes websites appear higher in search results",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/how-google-ranks-content"
+   ]
+  },
+  {
+   "q": "teaching a language model to follow instructions using human ratings",
+   "type": "natural",
+   "split": "tune",
+   "expected": [
+    "https://krunalkanojiya.com/blog/fine-tuning-rlhf"
+   ]
+  },
+  {
+   "q": "monitoring signals needed to understand a running system",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/four-pillars-of-observability"
+   ]
+  },
+  {
+   "q": "hiring a firm to move my online store to a new platform",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/best-shopify-migration-agencies-usa"
+   ]
+  },
+  {
+   "q": "why is a very large context window not always a good idea",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/why-1m-tokens-is-a-trap"
+   ]
+  },
+  {
+   "q": "how does a model learn from its mistakes by passing errors backwards",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/neural-networks-backpropagation"
+   ]
+  },
+  {
+   "q": "querying tables of business data with a language model",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/rag-structured-data"
+   ]
+  },
+  {
+   "q": "how to measure whether answers from retrieved documents are any good",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/rag-evaluation-engineering"
+   ]
+  },
+  {
+   "q": "compressing high dimensional vectors to save memory",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/product-quantization-explained",
+    "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained"
+   ]
+  },
+  {
+   "q": "robots trained with machine learning",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/physical-ai-for-ml-engineers"
+   ]
+  },
+  {
+   "q": "why ordinary database indexes cannot find similar items",
+   "type": "natural",
+   "split": "test",
+   "expected": [
+    "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+    "https://krunalkanojiya.com/blog/vector-database-vs-traditional-database"
+   ]
+  },
+  {
+   "q": "sourdough bread recipe",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "cheap flights to Tokyo",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "how to train a puppy",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "mortgage interest rates in Canada",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "kubernetes ingress controller yaml",
+   "type": "empty",
+   "split": "tune",
+   "expected": []
+  },
+  {
+   "q": "knitting patterns for beginners",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "premier league football results",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "symptoms of vitamin D deficiency",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "best hiking boots for winter",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  },
+  {
+   "q": "iPhone battery replacement cost",
+   "type": "empty",
+   "split": "test",
+   "expected": []
+  }
+ ]
+}

@@ -17,12 +17,15 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app import embedder as embedder_worker
 from app.config import Settings, get_settings
 from app.db import get_engine
+from app.embeddings import Embedder
 from app.main import create_app
 from app.models import User
 from app.schema_state import BACKEND_DIR
 from app.security import hash_password
+from tests.fakeollama import REVISION, FakeOllama
 from tests.fakeweb import FakeWeb, SiteHandle, Worker
 from tests.helpers import PASSWORD, Api, email
 
@@ -41,7 +44,15 @@ def migrated():
 @pytest.fixture
 def settings() -> Settings:
     return get_settings().model_copy(
-        update={"auth_limit_per_ip": 10_000, "crawl_enabled": True, "crawl_delay_seconds": 0}
+        update={
+            "auth_limit_per_ip": 10_000,
+            "crawl_enabled": True,
+            "crawl_delay_seconds": 0,
+            "search_limit_per_caller": 10_000,
+            "embedding_revision": REVISION,
+            "model_retry_seconds": 0,
+            "semantic_min_similarity": 0.5,
+        }
     )
 
 
@@ -58,10 +69,30 @@ def clean(migrated):
 
 
 @pytest.fixture
-def app(clean, settings, web):
+def app(clean, settings, web, ollama):
     application = create_app(settings)
     application.state.txt_lookup = web.txt_lookup
+    application.state.embedder = Embedder(settings, ollama.transport)
     return application
+
+
+@pytest.fixture
+def ollama() -> FakeOllama:
+    return FakeOllama()
+
+
+@pytest.fixture
+def embed(clean, settings, ollama):
+    """Run the embedding worker until the queue is drained."""
+
+    def run() -> int:
+        embedder = Embedder(settings, ollama.transport)
+        total = 0
+        while stored := embedder_worker.run_once(clean, settings, embedder):
+            total += stored
+        return total
+
+    return run
 
 
 @pytest.fixture

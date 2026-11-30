@@ -27,8 +27,7 @@ Disabling, deleting, changing the origin or sitemap, and changing verified hostn
 the site's *generation*. A job started under an older generation cannot write. Changing the
 origin also drops all indexed content and requires verification again.
 
-Phase 3 public search must serve only `active` sites; that check is not built yet because
-there is no public search.
+[Public search](search.md) serves only `active` sites, so disabling closes it at once.
 
 ## The one fetch path
 
