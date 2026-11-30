@@ -5,6 +5,7 @@ from sqlalchemy import create_engine, text
 
 from app.config import get_settings
 from app.db import Base
+from app.models import User  # noqa: F401  (registers the tables)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 engine = create_engine(get_settings().database_url)

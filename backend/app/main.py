@@ -2,7 +2,7 @@ import logging
 
 from fastapi import FastAPI
 
-from app.api import health
+from app.api import auth, health, operator, workspaces
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
 from app.middleware import HttpGuard
@@ -20,9 +20,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url=None,
         redirect_slashes=False,
     )
-    app.add_middleware(HttpGuard)
+    app.state.settings = settings
+    app.add_middleware(HttpGuard, allowed_origins=settings.allowed_origins)
     register_error_handlers(app)
-    app.include_router(health.router)
+    for module in (health, auth, operator, workspaces):
+        app.include_router(module.router)
     if settings.static_dir and (settings.static_dir / "index.html").is_file():
         mount_frontend(app, settings.static_dir)
     return app

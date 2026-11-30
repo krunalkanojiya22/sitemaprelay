@@ -1,7 +1,7 @@
 import logging
 import time
 
-from starlette.datastructures import MutableHeaders
+from starlette.datastructures import Headers, MutableHeaders
 
 from app.errors import error_response
 
@@ -15,10 +15,11 @@ CSP = (
 
 
 class HttpGuard:
-    """Body size limit, security headers, and a log without query strings."""
+    """Body size limit, origin check, security headers, and a log without query strings."""
 
-    def __init__(self, app):
+    def __init__(self, app, allowed_origins: set[str]):
         self.app = app
+        self.allowed_origins = allowed_origins
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -52,6 +53,15 @@ class HttpGuard:
                 return await response(scope, receive, send_wrapper)
             if not message.get("more_body", False):
                 break
+
+        unsafe = scope["method"] not in ("GET", "HEAD", "OPTIONS")
+        if unsafe and path.startswith("/api/"):
+            origin = Headers(scope=scope).get("origin")
+            if origin not in self.allowed_origins:
+                response = error_response(
+                    403, "origin_not_allowed", "This request came from an untrusted origin."
+                )
+                return await response(scope, receive, send_wrapper)
 
         replayed = False
 

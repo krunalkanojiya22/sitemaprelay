@@ -1,3 +1,41 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router"
+import { SessionProvider } from "@/auth/SessionProvider"
+import { RequireSession } from "@/components/layout"
+import { EmptyState } from "@/components/states"
+import { Toaster } from "@/components/ui/sonner"
+import { InvitePage } from "@/pages/invite"
+import { MembersPage } from "@/pages/members"
+import { OperatorPage } from "@/pages/operator"
+import { ResetPasswordPage } from "@/pages/reset-password"
+import { SignInPage } from "@/pages/sign-in"
+import { SitesPage } from "@/pages/sites"
+import { WorkspaceLayout } from "@/pages/workspace"
+import { WorkspacesPage } from "@/pages/workspaces"
+
 export function App() {
-  return <main className="p-6 text-lg font-medium">SitemapRelay</main>
+  return (
+    <BrowserRouter>
+      <SessionProvider>
+        <Routes>
+          <Route path="sign-in" element={<SignInPage />} />
+          <Route path="invite" element={<InvitePage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
+          <Route element={<RequireSession />}>
+            <Route index element={<WorkspacesPage />} />
+            <Route path="operator" element={<OperatorPage />} />
+            <Route path="w/:workspaceId" element={<WorkspaceLayout />}>
+              <Route index element={<Navigate replace to="sites" />} />
+              <Route path="sites" element={<SitesPage />} />
+              <Route path="members" element={<MembersPage />} />
+            </Route>
+            <Route
+              path="*"
+              element={<EmptyState title="Not found" description="This page does not exist." />}
+            />
+          </Route>
+        </Routes>
+        <Toaster />
+      </SessionProvider>
+    </BrowserRouter>
+  )
 }

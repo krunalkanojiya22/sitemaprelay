@@ -6,6 +6,7 @@ x-app: &app
     APP_ENV: ${APP_ENV:-development}
     DATABASE_URL: postgresql+psycopg://sitemaprelay:${POSTGRES_PASSWORD:?run make bootstrap}@db:5432/sitemaprelay
     PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8000}
+    EXTRA_ALLOWED_ORIGINS: ${EXTRA_ALLOWED_ORIGINS:-}
     INVITES_ENABLED: ${INVITES_ENABLED:-true}
     CRAWL_ENABLED: "false"
     OLLAMA_URL: http://ollama:11434

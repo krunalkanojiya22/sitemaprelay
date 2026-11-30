@@ -1,12 +1,15 @@
 import pytest
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
 from fastapi.testclient import TestClient
 from openapi_spec_validator import validate as validate_openapi
 from sqlalchemy import create_engine, text
 
 from app.config import Settings
+from app.db import Base
 from app.main import create_app
 from app.schema_state import check_readiness, expected_revision
-from tests.contract import SPEC, validate_response
+from tests.contract import SPEC, contract_operations, validate_response
 
 
 @pytest.fixture
@@ -92,6 +95,31 @@ def test_traversal_stays_inside_static_dir(client, static_dir):
 def test_large_bodies_are_rejected(client):
     response = client.post("/api/anything", content=b"x" * 70_000)
     assert response.status_code == 413
+
+
+def test_routes_match_the_contract(settings):
+    schema = create_app(settings).openapi()
+    served = {(m.upper(), p) for p, item in schema["paths"].items() for m in item}
+    assert served == contract_operations()
+
+
+def test_request_bodies_match_the_contract(settings):
+    served = create_app(settings).openapi()
+    for path, item in SPEC["paths"].items():
+        for method, operation in item.items():
+            if "requestBody" not in operation:
+                continue
+            ref = operation["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+            declared = SPEC["components"]["schemas"][ref.rsplit("/", 1)[1]]
+            body = served["paths"][path][method]["requestBody"]["content"]["application/json"]
+            actual = served["components"]["schemas"][body["schema"]["$ref"].rsplit("/", 1)[1]]
+            assert set(actual["properties"]) == set(declared["properties"]), path
+            assert set(actual.get("required", [])) == set(declared["required"]), path
+
+
+def test_models_match_migrations(migrated):
+    with migrated.connect() as conn:
+        assert compare_metadata(MigrationContext.configure(conn), Base.metadata) == []
 
 
 def test_production_requires_https():
