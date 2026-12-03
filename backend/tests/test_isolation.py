@@ -24,6 +24,7 @@ OWNER_INVITE = OWNER_INVITES + "/{invitation_id}"
 
 WORKSPACE_CALLS = [
     ("get", WORKSPACE, None),
+    ("get", WORKSPACE + "/overview", None),
     ("get", MEMBERS, None),
     ("patch", MEMBER, {"role": "editor"}),
     ("delete", MEMBER, None),
@@ -172,7 +173,11 @@ def test_signed_out_callers_get_nothing(two, ids, api, method, template, body):
 
 @pytest.mark.parametrize(
     "method,template,body",
-    [c for c in WORKSPACE_CALLS if c[1] != WORKSPACE and not c[1].startswith(SITES)],
+    [
+        c
+        for c in WORKSPACE_CALLS
+        if c[1] not in (WORKSPACE, WORKSPACE + "/overview") and not c[1].startswith(SITES)
+    ],
 )
 def test_editors_cannot_manage_membership(two, ids, method, template, body):
     _, b, editor, invitation = two
@@ -194,6 +199,7 @@ def test_editors_read_workspace_and_sites(two):
     _, b, editor, _ = two
     assert editor.call("get", WORKSPACE, workspace_id=b.id).json()["role"] == "editor"
     assert editor.call("get", SITES, workspace_id=b.id).json()["items"] == []
+    assert editor.call("get", WORKSPACE + "/overview", workspace_id=b.id).json()["sites"] == []
     created = editor.call(
         "post", SITES, workspace_id=b.id, json={"origin": "https://by-editor.example.com"}
     )

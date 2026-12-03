@@ -38,11 +38,10 @@ interface Props {
   onChange: () => void
 }
 
-export function SyncPanel({ base, detail, onChange }: Props) {
+/** The latest run with its counts, and the buttons that start or stop a sync. */
+export function SyncCard({ base, detail, onChange }: Props) {
   const { site, latest_sync: run } = detail
   const running = isActiveRun(run)
-  // Changes whenever the latest run makes progress, so the lists below refetch.
-  const progress = run ? `${run.id} ${run.status} ${run.counts.pending}` : ""
 
   return (
     <>
@@ -85,8 +84,6 @@ export function SyncPanel({ base, detail, onChange }: Props) {
           </div>
         </CardContent>
       </Card>
-      <SourceList base={base} progress={progress} />
-      <History base={base} progress={progress} />
     </>
   )
 }
@@ -136,7 +133,7 @@ const FILTERS: [SourceState | "all", string][] = [
   ["pending", "Pending"],
 ]
 
-function SourceList({ base, progress }: { base: string; progress: string }) {
+export function SourceList({ base, progress }: { base: string; progress: string }) {
   const [filter, setFilter] = useState<SourceState | "all">("all")
   const [offset, setOffset] = useState(0)
   const query = filter === "all" ? "" : `&state=${filter}`
@@ -208,7 +205,7 @@ function SourceList({ base, progress }: { base: string; progress: string }) {
   )
 }
 
-function History({ base, progress }: { base: string; progress: string }) {
+export function History({ base, progress }: { base: string; progress: string }) {
   const [offset, setOffset] = useState(0)
   const { data, error, reload } = useResource<SyncRunPage>(
     `${base}/syncs?limit=10&offset=${offset}`,

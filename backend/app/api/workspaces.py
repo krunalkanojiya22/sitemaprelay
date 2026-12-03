@@ -26,6 +26,13 @@ def get_workspace(workspace_id: uuid.UUID, access: MemberAccess, db: Db) -> sche
     return schemas.Membership(workspace=views.workspace(workspace), role=access[1].role)
 
 
+@router.get("/overview")
+def get_overview(
+    workspace_id: uuid.UUID, access: MemberAccess, db: Db, settings: Config
+) -> schemas.WorkspaceOverview:
+    return views.overview(db, settings, workspace_id)
+
+
 @router.get("/members")
 def list_members(
     workspace_id: uuid.UUID, auth: Owner, db: Db, page: Pagination

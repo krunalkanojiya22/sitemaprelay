@@ -14,11 +14,17 @@ from app.models import Page, Site, SiteHost
 PROBE_FALLBACK = "about"
 
 
+def status_of(site: Site) -> str:
+    """not_checked, passed or failed, from the stored report."""
+    if not site.install_checked_at:
+        return "not_checked"
+    findings = site.install_report or []
+    return "passed" if findings and all(f["passed"] for f in findings) else "failed"
+
+
 def view(settings: Settings, site: Site) -> schemas.Installation:
     findings = [schemas.InstallationFinding(**f) for f in site.install_report or []]
-    status = "not_checked"
-    if site.install_checked_at:
-        status = "passed" if findings and all(f.passed for f in findings) else "failed"
+    status = status_of(site)
     return schemas.Installation(
         endpoint_template=install.endpoint_template(site.origin),
         documentation_url=install.documentation_url(settings),

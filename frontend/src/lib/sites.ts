@@ -25,3 +25,7 @@ export const triggerLabel: Record<SyncRun["trigger"], string> = {
 
 export const isActiveRun = (run: SyncRun | null | undefined) =>
   run?.status === "queued" || run?.status === "running"
+
+/** Changes whenever the latest run makes progress, so lists that depend on it refetch. */
+export const progressKey = (run: SyncRun | null | undefined) =>
+  run ? `${run.id} ${run.status} ${run.counts.pending}` : ""

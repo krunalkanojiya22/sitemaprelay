@@ -10,7 +10,7 @@ export function WorkspacesPage() {
   const { memberships, user } = session
 
   if (memberships.length === 1 && !user.is_operator)
-    return <Navigate replace to={`/w/${memberships[0].workspace.id}/sites`} />
+    return <Navigate replace to={`/w/${memberships[0].workspace.id}`} />
 
   return (
     <>
@@ -34,7 +34,7 @@ export function WorkspacesPage() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {memberships.map((m) => (
             <li key={m.workspace.id}>
-              <Link to={`/w/${m.workspace.id}/sites`} className="block rounded-xl">
+              <Link to={`/w/${m.workspace.id}`} className="block rounded-xl">
                 <Card className="transition-colors hover:bg-muted">
                   <CardHeader className="flex items-center justify-between gap-3">
                     <CardTitle className="truncate">{m.workspace.name}</CardTitle>

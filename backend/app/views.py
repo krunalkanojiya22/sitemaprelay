@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import identity, models, schemas, sites
+from app import identity, installation, models, schemas, sites
 from app.config import Settings
 from app.security import csrf_token
 
@@ -121,18 +121,144 @@ def search_info(db: Session, settings: Settings, site_id) -> schemas.SearchInfo:
     )
 
 
+RATE_WINDOW_SECONDS = 90
+MIN_RATE_SAMPLES = 3
+
+
+def embedding_rate(db: Session) -> float | None:
+    """Vectors per second made by the embedder (all sites) over the last minute and a half."""
+    vector = models.PassageEmbedding
+    count, first = db.execute(
+        select(func.count(), func.min(vector.created_at)).where(
+            vector.created_at
+            > func.now() - func.make_interval(0, 0, 0, 0, 0, 0, RATE_WINDOW_SECONDS)
+        )
+    ).one()
+    if count < MIN_RATE_SAMPLES or first is None:
+        return None
+    elapsed = (identity.now() - first).total_seconds()
+    return round(count / max(5.0, min(float(RATE_WINDOW_SECONDS), elapsed)), 2)
+
+
+def progress(
+    db: Session,
+    row: models.Site,
+    latest: models.SyncRun | None,
+    info: schemas.SearchInfo,
+    rate: float | None,
+) -> schemas.Progress:
+    crawl = schemas.CrawlProgress(done=0, total=0)
+    if latest is not None:
+        total = latest.discovered
+        done = (
+            total
+            if latest.status in ("succeeded", "partial")
+            else min(total, latest.indexed + latest.skipped + latest.failed)
+        )
+        crawl = schemas.CrawlProgress(done=done, total=total)
+    behind = max(0, info.passages - info.embedded_passages)
+    eta = None
+    if behind and rate:
+        task = models.EmbeddingTask
+        oldest = db.scalar(select(func.min(task.created_at)).where(task.site_id == row.id))
+        ahead = 0
+        if oldest is not None:
+            ahead = db.scalar(
+                select(func.count())
+                .select_from(task)
+                .where(task.site_id != row.id, task.created_at < oldest)
+            )
+        eta = round((behind + ahead) / rate)
+    if row.status == "disabled":
+        stage = "disabled"
+    elif row.status != "active" or latest is None:
+        stage = "not_started"
+    elif latest.status == "queued":
+        stage = "queued"
+    elif latest.status == "running":
+        stage = "crawling"
+    elif behind:
+        stage = "embedding"
+    else:
+        stage = "ready"
+    embedding = schemas.EmbeddingProgress(
+        done=info.embedded_passages, total=info.passages, per_second=rate, eta_seconds=eta
+    )
+    return schemas.Progress(stage=stage, crawl=crawl, embedding=embedding)
+
+
+def health(row: models.Site, latest: models.SyncRun | None, prog: schemas.Progress) -> str:
+    if row.status != "active":
+        return "inactive"
+    if prog.stage in ("queued", "crawling", "embedding"):
+        return "working"
+    failed = latest is not None and latest.status in ("failed", "partial")
+    if failed or installation.status_of(row) == "failed":
+        return "attention"
+    return "ok"
+
+
+def latest_sync_of(db: Session, site_id) -> models.SyncRun | None:
+    return db.scalar(
+        select(models.SyncRun)
+        .where(models.SyncRun.site_id == site_id)
+        .order_by(models.SyncRun.created_at.desc(), models.SyncRun.id)
+        .limit(1)
+    )
+
+
+def overview(db: Session, settings: Settings, workspace_id) -> schemas.WorkspaceOverview:
+    rows = db.scalars(
+        select(models.Site)
+        .where(models.Site.workspace_id == workspace_id, models.Site.status != "deleting")
+        .order_by(models.Site.created_at, models.Site.id)
+    ).all()
+    rate = embedding_rate(db)
+    summaries, pages, passages, embedded, searches, fallbacks = [], 0, 0, 0, 0, 0
+    for row in rows:
+        info = search_info(db, settings, row.id)
+        latest = latest_sync_of(db, row.id)
+        count = db.scalar(
+            select(func.count()).select_from(models.Page).where(models.Page.site_id == row.id)
+        )
+        prog = progress(db, row, latest, info, rate)
+        summaries.append(
+            schemas.SiteSummary(
+                site=site(row),
+                page_count=count,
+                health=health(row, latest, prog),
+                progress=prog,
+                latest_sync=sync_run(latest) if latest else None,
+                installation=installation.status_of(row),
+            )
+        )
+        pages += count
+        passages += info.passages
+        embedded += info.embedded_passages
+        searches += info.hybrid_searches + info.keyword_searches
+        fallbacks += info.fallbacks
+    totals = schemas.OverviewTotals(
+        sites=len(rows),
+        active_sites=sum(1 for r in rows if r.status == "active"),
+        pages=pages,
+        passages=passages,
+        embedded_passages=embedded,
+        searches=searches,
+        fallbacks=fallbacks,
+    )
+    return schemas.WorkspaceOverview(totals=totals, sites=summaries)
+
+
 def site_detail(db: Session, settings: Settings, row: models.Site) -> schemas.SiteDetail:
     pages = db.scalar(
         select(func.count()).select_from(models.Page).where(models.Page.site_id == row.id)
     )
-    latest = db.scalar(
-        select(models.SyncRun)
-        .where(models.SyncRun.site_id == row.id)
-        .order_by(models.SyncRun.created_at.desc(), models.SyncRun.id)
-        .limit(1)
-    )
+    latest = latest_sync_of(db, row.id)
+    info = search_info(db, settings, row.id)
     return schemas.SiteDetail(
-        search=search_info(db, settings, row.id),
+        search=info,
+        progress=progress(db, row, latest, info, embedding_rate(db)),
+        installation=installation.status_of(row),
         site=site(row),
         hosts=[host(h) for h in sites.hosts_of(db, row.id)],
         page_count=pages,

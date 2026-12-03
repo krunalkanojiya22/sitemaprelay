@@ -244,8 +244,55 @@ class SearchInfo(BaseModel):
     fallbacks: int
 
 
+ProgressStage = Literal["not_started", "queued", "crawling", "embedding", "ready", "disabled"]
+
+
+class CrawlProgress(BaseModel):
+    done: int
+    total: int
+
+
+class EmbeddingProgress(BaseModel):
+    done: int
+    total: int
+    per_second: float | None
+    eta_seconds: int | None
+
+
+class Progress(BaseModel):
+    stage: ProgressStage
+    crawl: CrawlProgress
+    embedding: EmbeddingProgress
+
+
+class SiteSummary(BaseModel):
+    site: Site
+    page_count: int
+    health: Literal["ok", "working", "attention", "inactive"]
+    progress: Progress
+    latest_sync: SyncRun | None
+    installation: Literal["not_checked", "passed", "failed"]
+
+
+class OverviewTotals(BaseModel):
+    sites: int
+    active_sites: int
+    pages: int
+    passages: int
+    embedded_passages: int
+    searches: int
+    fallbacks: int
+
+
+class WorkspaceOverview(BaseModel):
+    totals: OverviewTotals
+    sites: list[SiteSummary]
+
+
 class SiteDetail(BaseModel):
     search: SearchInfo
+    progress: Progress
+    installation: Literal["not_checked", "passed", "failed"]
     site: Site
     hosts: list[Host]
     page_count: int

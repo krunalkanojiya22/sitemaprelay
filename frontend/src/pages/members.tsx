@@ -14,6 +14,7 @@ import {
 import { useSignedIn } from "@/auth/context"
 import { ConfirmButton } from "@/components/confirm-button"
 import { ActionForm, TextField } from "@/components/form"
+import { PageHeader } from "@/components/page-header"
 import { InviteLinkDialog, type IssuedLink } from "@/components/invite-link"
 import { Pager } from "@/components/pager"
 import { RoleSelect } from "@/components/role-select"
@@ -84,10 +85,11 @@ export function MembersPage() {
 
   return (
     <>
+      <PageHeader title="Members" description="People who can manage this workspace." />
       <InviteCard base={base} onIssued={invitations.reload} />
 
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Members</h2>
+        <h2 className="text-lg font-medium">People</h2>
         {!members.data ? (
           <Loading />
         ) : (

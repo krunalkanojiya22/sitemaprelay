@@ -25,6 +25,7 @@ site keys, hostnames or tokens. See the [operator runbook](runbook-operator.md) 
 
 Backups: `make backup`, and `make restore-check DUMP=...` to prove one in a fresh stack.
 The local release gates and results are in [release-checklist.md](release-checklist.md).
+How the dashboard shows progress is in [dashboard.md](dashboard.md).
 
 The internal network has no route out. The worker reaches the internet only through the
 firewalled `worker-net`. The model is downloaded by `make model`.

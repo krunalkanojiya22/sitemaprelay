@@ -1,10 +1,9 @@
-import { CopyIcon, ExternalLinkIcon } from "lucide-react"
+import { CopyIcon } from "lucide-react"
 import type { SiteDetail } from "@/api/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { copyText } from "@/lib/copy"
-import { searchPagePath } from "@/lib/search"
 
 export function SearchCard({ detail }: { detail: SiteDetail }) {
   const { site, search } = detail
@@ -23,12 +22,6 @@ export function SearchCard({ detail }: { detail: SiteDetail }) {
       <CardContent className="grid gap-4 text-sm">
         {site.status === "active" && (
           <>
-            <Button asChild variant="outline" className="justify-self-start">
-              <a href={searchPagePath(site.site_key)} target="_blank" rel="noopener">
-                <ExternalLinkIcon />
-                Open search page
-              </a>
-            </Button>
             <div className="flex gap-2">
               <Input readOnly aria-label="JSON search address" value={api} />
               <Button

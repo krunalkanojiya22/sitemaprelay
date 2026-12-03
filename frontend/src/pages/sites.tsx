@@ -1,12 +1,11 @@
 import { GlobeIcon } from "lucide-react"
-import { useState } from "react"
-import { Link, useNavigate } from "react-router"
-import { api, type SiteDetail, type SitePage } from "@/api/client"
-import { ActionForm, TextField } from "@/components/form"
-import { Pager } from "@/components/pager"
+import { Link } from "react-router"
+import { AddSiteButton } from "@/components/add-site"
+import { HealthChip, InstallChip } from "@/components/health"
+import { useOverview } from "@/components/overview-context"
+import { PageHeader } from "@/components/page-header"
 import { EmptyState, LoadError, Loading } from "@/components/states"
-import { SiteStatusBadge } from "@/components/status-badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
 import {
   Table,
   TableBody,
@@ -15,95 +14,96 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { useInterval } from "@/hooks/use-interval"
-import { useResource } from "@/hooks/use-resource"
 import { formatDateTime } from "@/lib/format"
+import { currentActivity, percent, stageLabel } from "@/lib/progress"
+import { siteStatusLabel } from "@/lib/sites"
 import { useWorkspace } from "./workspace"
-
-const LIMIT = 20
 
 export function SitesPage() {
   const { membership } = useWorkspace()
-  const base = `/api/workspaces/${membership.workspace.id}/sites`
-  const navigate = useNavigate()
-  const [offset, setOffset] = useState(0)
-  const { data, error, reload } = useResource<SitePage>(`${base}?limit=${LIMIT}&offset=${offset}`)
-  // Deletion finishes in the background; refresh until the row is gone.
-  const deleting = data?.items.some((site) => site.status === "deleting")
-  useInterval(reload, deleting ? 2000 : null)
-  if (error) return <LoadError error={error} retry={reload} />
+  const workspaceId = membership.workspace.id
+  const { data, error, reload } = useOverview()
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Add a website</CardTitle>
-          <CardDescription>
-            You prove ownership with a DNS record before anything is crawled.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ActionForm
-            submitLabel="Add website"
-            onSubmit={async (values) => {
-              const created = await api<SiteDetail>("POST", base, {
-                origin: values.origin,
-                sitemap_url: values.sitemap_url || null,
-              })
-              navigate(created.site.id)
-            }}
-          >
-            <TextField name="origin" label="Website address" placeholder="https://example.com" />
-            <TextField
-              name="sitemap_url"
-              label="Sitemap URL (optional)"
-              required={false}
-              hint="Leave empty to use robots.txt, then /sitemap.xml."
-            />
-          </ActionForm>
-        </CardContent>
-      </Card>
-
-      <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Websites</h2>
-        {!data ? (
-          <Loading />
-        ) : data.total === 0 ? (
-          <EmptyState
-            icon={<GlobeIcon />}
-            title="No sites yet"
-            description="Add a website to get started."
-          />
-        ) : (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Website</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Last successful sync</TableHead>
+      <PageHeader
+        title="Websites"
+        description="Every website in this workspace and what it is doing."
+        actions={<AddSiteButton workspaceId={workspaceId} />}
+      />
+      {error && !data ? (
+        <LoadError error={error} retry={reload} />
+      ) : !data ? (
+        <Loading />
+      ) : data.sites.length === 0 ? (
+        <EmptyState
+          icon={<GlobeIcon />}
+          title="No websites yet"
+          description="Add a website to get started."
+        />
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Website</TableHead>
+              <TableHead>Health</TableHead>
+              <TableHead className="min-w-48">Progress</TableHead>
+              <TableHead className="text-right">Pages</TableHead>
+              <TableHead>Installation</TableHead>
+              <TableHead>Last sync</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.sites.map(({ site, health, progress, page_count: pages, installation }) => {
+              const activity = currentActivity(progress)
+              return (
+                <TableRow key={site.id}>
+                  <TableCell>
+                    <Link
+                      to={site.id}
+                      className="font-medium break-all underline underline-offset-4"
+                    >
+                      {site.origin}
+                    </Link>
+                    {site.status !== "active" && (
+                      <div className="text-xs text-muted-foreground">
+                        {siteStatusLabel[site.status]}
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <HealthChip health={health} />
+                  </TableCell>
+                  <TableCell>
+                    {activity ? (
+                      <div className="grid gap-1">
+                        <Progress
+                          label={`${activity.title} for ${site.origin}`}
+                          value={percent(activity.done, activity.total)}
+                          indeterminate={activity.total === 0}
+                        />
+                        <span className="text-xs text-muted-foreground">
+                          {activity.title}
+                          {activity.total > 0 && ` · ${percent(activity.done, activity.total)}%`}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">
+                        {stageLabel[progress.stage]}
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">{pages}</TableCell>
+                  <TableCell>
+                    <InstallChip state={installation} />
+                  </TableCell>
+                  <TableCell>{formatDateTime(site.last_successful_sync_at)}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.items.map((site) => (
-                  <TableRow key={site.id}>
-                    <TableCell>
-                      <Link to={site.id} className="font-medium underline underline-offset-4">
-                        {site.origin}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <SiteStatusBadge status={site.status} />
-                    </TableCell>
-                    <TableCell>{formatDateTime(site.last_successful_sync_at)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <Pager {...data} onChange={setOffset} />
-          </>
-        )}
-      </section>
+              )
+            })}
+          </TableBody>
+        </Table>
+      )}
     </>
   )
 }

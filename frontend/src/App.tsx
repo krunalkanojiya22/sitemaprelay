@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router"
+import { BrowserRouter, Outlet, Route, Routes } from "react-router"
 import { SessionProvider } from "@/auth/SessionProvider"
 import { RequireSession } from "@/components/layout"
 import { EmptyState } from "@/components/states"
@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { InvitePage } from "@/pages/invite"
 import { MembersPage } from "@/pages/members"
 import { OperatorPage } from "@/pages/operator"
+import { OverviewPage } from "@/pages/overview"
 import { ResetPasswordPage } from "@/pages/reset-password"
 import { SearchPage } from "@/pages/search"
 import { SignInPage } from "@/pages/sign-in"
@@ -36,7 +37,7 @@ export function App() {
             <Route index element={<WorkspacesPage />} />
             <Route path="operator" element={<OperatorPage />} />
             <Route path="w/:workspaceId" element={<WorkspaceLayout />}>
-              <Route index element={<Navigate replace to="sites" />} />
+              <Route index element={<OverviewPage />} />
               <Route path="sites" element={<SitesPage />} />
               <Route path="sites/:siteId" element={<SitePage />} />
               <Route path="members" element={<MembersPage />} />

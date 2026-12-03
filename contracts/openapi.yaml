@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SitemapRelay API
-  version: 1.4.0
+  version: 1.5.0
   description: |
     Authoritative contract for SitemapRelay. Change this file first (see docs/api-contract.md).
 
@@ -183,6 +183,16 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/overview:
+    get:
+      operationId: getOverview
+      summary: Totals and a progress summary of every site, for the dashboard
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+      responses:
+        "200": { description: Overview, content: { application/json: { schema: { $ref: "#/components/schemas/WorkspaceOverview" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/workspaces/{workspace_id}/members:
     get:
       operationId: listMembers
@@ -853,13 +863,92 @@ components:
         status: { $ref: "#/components/schemas/InstallationStatus" }
         checked_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
         findings: { type: array, items: { $ref: "#/components/schemas/InstallationFinding" } }
+    ProgressStage:
+      type: string
+      description: |
+        not_started: not verified, or being deleted. queued: a sync is waiting. crawling: a sync is
+        running. embedding: pages are indexed and vectors are still being made. ready: nothing is
+        pending. disabled: the site is switched off.
+      enum: [not_started, queued, crawling, embedding, ready, disabled]
+    CrawlProgress:
+      type: object
+      additionalProperties: false
+      description: Sitemap URLs handled by the latest sync out of the URLs it found.
+      required: [done, total]
+      properties:
+        done: { type: integer, minimum: 0 }
+        total: { type: integer, minimum: 0 }
+    EmbeddingProgress:
+      type: object
+      additionalProperties: false
+      description: |
+        Passages with a current vector out of all passages. per_second is the rate the model
+        embedder achieved over the last minute and a half (all sites); eta_seconds estimates the
+        time until this site is done, including work queued ahead of it. Both are null when unknown.
+      required: [done, total, per_second, eta_seconds]
+      properties:
+        done: { type: integer, minimum: 0 }
+        total: { type: integer, minimum: 0 }
+        per_second: { type: [number, "null"], minimum: 0 }
+        eta_seconds: { type: [integer, "null"], minimum: 0 }
+    Progress:
+      type: object
+      additionalProperties: false
+      required: [stage, crawl, embedding]
+      properties:
+        stage: { $ref: "#/components/schemas/ProgressStage" }
+        crawl: { $ref: "#/components/schemas/CrawlProgress" }
+        embedding: { $ref: "#/components/schemas/EmbeddingProgress" }
+    InstallationState:
+      type: string
+      description: Result of the last installation check; not_checked until one has run.
+      enum: [not_checked, passed, failed]
+    SiteHealth:
+      type: string
+      description: |
+        working: a sync or embedding is in progress. attention: the last sync failed or was partial,
+        or the installation check failed. inactive: not active. ok: nothing needs doing.
+      enum: [ok, working, attention, inactive]
+    SiteSummary:
+      type: object
+      additionalProperties: false
+      required: [site, page_count, health, progress, latest_sync, installation]
+      properties:
+        installation: { $ref: "#/components/schemas/InstallationState" }
+        site: { $ref: "#/components/schemas/Site" }
+        page_count: { type: integer, minimum: 0 }
+        health: { $ref: "#/components/schemas/SiteHealth" }
+        progress: { $ref: "#/components/schemas/Progress" }
+        latest_sync: { oneOf: [ { $ref: "#/components/schemas/SyncRun" }, { type: "null" } ] }
+    OverviewTotals:
+      type: object
+      additionalProperties: false
+      description: Searches cover the last 7 days. fallbacks counts searches that could not use the model.
+      required: [sites, active_sites, pages, passages, embedded_passages, searches, fallbacks]
+      properties:
+        sites: { type: integer, minimum: 0 }
+        active_sites: { type: integer, minimum: 0 }
+        pages: { type: integer, minimum: 0 }
+        passages: { type: integer, minimum: 0 }
+        embedded_passages: { type: integer, minimum: 0 }
+        searches: { type: integer, minimum: 0 }
+        fallbacks: { type: integer, minimum: 0 }
+    WorkspaceOverview:
+      type: object
+      additionalProperties: false
+      required: [totals, sites]
+      properties:
+        totals: { $ref: "#/components/schemas/OverviewTotals" }
+        sites: { type: array, items: { $ref: "#/components/schemas/SiteSummary" } }
     SiteDetail:
       type: object
       additionalProperties: false
       description: page_count counts canonical pages.
-      required: [site, hosts, page_count, latest_sync, next_sync_at, search]
+      required: [site, hosts, page_count, latest_sync, next_sync_at, search, progress, installation]
       properties:
         search: { $ref: "#/components/schemas/SearchInfo" }
+        installation: { $ref: "#/components/schemas/InstallationState" }
+        progress: { $ref: "#/components/schemas/Progress" }
         site: { $ref: "#/components/schemas/Site" }
         hosts: { type: array, items: { $ref: "#/components/schemas/Host" } }
         page_count: { type: integer, minimum: 0 }

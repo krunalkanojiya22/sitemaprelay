@@ -13,7 +13,7 @@ the workspace. If you forget your password, ask the operator; they confirm who y
 
 ## 2. Add your website
 
-1. On **Sites**, choose **Add website** and enter your origin, for example `https://www.example.com`.
+1. On **Websites**, choose **Add website** and enter your origin, for example `https://www.example.com`.
    It must be public `https`. A sitemap address is optional; without one we use the `Sitemap:` line in
    `robots.txt`, then `/sitemap.xml`.
 2. The site stays *pending* until you prove you own it. Add the TXT record shown on the site page:

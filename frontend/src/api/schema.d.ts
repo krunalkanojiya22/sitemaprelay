@@ -230,6 +230,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspace_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Totals and a progress summary of every site, for the dashboard */
+        get: operations["getOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspace_id}/members": {
         parameters: {
             query?: never;
@@ -775,9 +792,72 @@ export interface components {
             checked_at: components["schemas"]["Timestamp"] | null;
             findings: components["schemas"]["InstallationFinding"][];
         };
+        /**
+         * @description not_started: not verified, or being deleted. queued: a sync is waiting. crawling: a sync is
+         *     running. embedding: pages are indexed and vectors are still being made. ready: nothing is
+         *     pending. disabled: the site is switched off.
+         * @enum {string}
+         */
+        ProgressStage: "not_started" | "queued" | "crawling" | "embedding" | "ready" | "disabled";
+        /** @description Sitemap URLs handled by the latest sync out of the URLs it found. */
+        CrawlProgress: {
+            done: number;
+            total: number;
+        };
+        /**
+         * @description Passages with a current vector out of all passages. per_second is the rate the model
+         *     embedder achieved over the last minute and a half (all sites); eta_seconds estimates the
+         *     time until this site is done, including work queued ahead of it. Both are null when unknown.
+         */
+        EmbeddingProgress: {
+            done: number;
+            total: number;
+            per_second: number | null;
+            eta_seconds: number | null;
+        };
+        Progress: {
+            stage: components["schemas"]["ProgressStage"];
+            crawl: components["schemas"]["CrawlProgress"];
+            embedding: components["schemas"]["EmbeddingProgress"];
+        };
+        /**
+         * @description Result of the last installation check; not_checked until one has run.
+         * @enum {string}
+         */
+        InstallationState: "not_checked" | "passed" | "failed";
+        /**
+         * @description working: a sync or embedding is in progress. attention: the last sync failed or was partial,
+         *     or the installation check failed. inactive: not active. ok: nothing needs doing.
+         * @enum {string}
+         */
+        SiteHealth: "ok" | "working" | "attention" | "inactive";
+        SiteSummary: {
+            installation: components["schemas"]["InstallationState"];
+            site: components["schemas"]["Site"];
+            page_count: number;
+            health: components["schemas"]["SiteHealth"];
+            progress: components["schemas"]["Progress"];
+            latest_sync: components["schemas"]["SyncRun"] | null;
+        };
+        /** @description Searches cover the last 7 days. fallbacks counts searches that could not use the model. */
+        OverviewTotals: {
+            sites: number;
+            active_sites: number;
+            pages: number;
+            passages: number;
+            embedded_passages: number;
+            searches: number;
+            fallbacks: number;
+        };
+        WorkspaceOverview: {
+            totals: components["schemas"]["OverviewTotals"];
+            sites: components["schemas"]["SiteSummary"][];
+        };
         /** @description page_count counts canonical pages. */
         SiteDetail: {
             search: components["schemas"]["SearchInfo"];
+            installation: components["schemas"]["InstallationState"];
+            progress: components["schemas"]["Progress"];
             site: components["schemas"]["Site"];
             hosts: components["schemas"]["Host"][];
             page_count: number;
@@ -1263,6 +1343,30 @@ export interface operations {
             401: components["responses"]["Error"];
             404: components["responses"]["Error"];
             422: components["responses"]["Error"];
+        };
+    };
+    getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Overview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceOverview"];
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
     listMembers: {

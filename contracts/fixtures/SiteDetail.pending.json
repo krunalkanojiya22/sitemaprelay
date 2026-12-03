@@ -33,5 +33,19 @@
     "hybrid_searches": 0,
     "keyword_searches": 0,
     "fallbacks": 0
-  }
+  },
+  "progress": {
+    "stage": "not_started",
+    "crawl": {
+      "done": 0,
+      "total": 0
+    },
+    "embedding": {
+      "done": 0,
+      "total": 0,
+      "per_second": null,
+      "eta_seconds": null
+    }
+  },
+  "installation": "not_checked"
 }
