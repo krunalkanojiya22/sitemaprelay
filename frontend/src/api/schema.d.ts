@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operational metrics for the operator (Prometheus text). Absent unless METRICS_TOKEN is set. */
+        get: operations["getMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/session": {
         parameters: {
             query?: never;
@@ -570,6 +587,11 @@ export interface components {
                 database: "ok" | "unavailable";
                 /** @enum {string} */
                 schema: "ok" | "unavailable";
+                /**
+                 * @description Informational. A model problem never makes the service not ready.
+                 * @enum {string}
+                 */
+                model: "ok" | "disabled" | "unavailable" | "timeout" | "model_missing" | "revision_mismatch" | "bad_response";
             };
         };
         Error: {
@@ -945,6 +967,31 @@ export interface operations {
                     "application/json": components["schemas"]["Readiness"];
                 };
             };
+        };
+    };
+    getMetrics: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Bearer <METRICS_TOKEN> */
+                Authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Metrics */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
     getSession: {

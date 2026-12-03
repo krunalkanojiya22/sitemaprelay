@@ -9,6 +9,7 @@ from app.dns import txt_lookup
 from app.embeddings import Embedder
 from app.errors import register_error_handlers
 from app.install import DOCS_PATH, DOCUMENTATION
+from app.metrics import RequestStats
 from app.middleware import HttpGuard
 from app.static import mount_frontend
 
@@ -28,8 +29,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     nameservers = [n.strip() for n in settings.dns_nameservers.split(",") if n.strip()]
     app.state.txt_lookup = txt_lookup(nameservers)
     app.state.embedder = Embedder(settings)
+    app.state.request_stats = RequestStats()
     app.state.fetcher = Fetcher(timeout=settings.install_check_timeout_seconds)
-    app.add_middleware(HttpGuard, allowed_origins=settings.allowed_origins)
+    app.add_middleware(
+        HttpGuard, allowed_origins=settings.allowed_origins, stats=app.state.request_stats
+    )
     register_error_handlers(app)
     for module in (health, auth, operator, workspaces, sites, public):
         app.include_router(module.router)

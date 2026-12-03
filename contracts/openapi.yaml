@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SitemapRelay API
-  version: 1.3.0
+  version: 1.4.0
   description: |
     Authoritative contract for SitemapRelay. Change this file first (see docs/api-contract.md).
 
@@ -31,6 +31,17 @@ paths:
       responses:
         "200": { description: Ready, content: { application/json: { schema: { $ref: "#/components/schemas/Readiness" } } } }
         "503": { description: Not ready, content: { application/json: { schema: { $ref: "#/components/schemas/Readiness" } } } }
+  /metrics:
+    get:
+      operationId: getMetrics
+      summary: Operational metrics for the operator (Prometheus text). Absent unless METRICS_TOKEN is set.
+      security: []
+      parameters:
+        - { name: Authorization, in: header, required: true, description: "Bearer <METRICS_TOKEN>", schema: { type: string } }
+      responses:
+        "200": { description: Metrics, content: { text/plain: { schema: { type: string } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/auth/session:
     get:
       operationId: getSession
@@ -588,10 +599,14 @@ components:
         checks:
           type: object
           additionalProperties: false
-          required: [database, schema]
+          required: [database, schema, model]
           properties:
             database: { type: string, enum: [ok, unavailable] }
             schema: { type: string, enum: [ok, unavailable] }
+            model:
+              type: string
+              description: Informational. A model problem never makes the service not ready.
+              enum: [ok, disabled, unavailable, timeout, model_missing, revision_mismatch, bad_response]
     Error:
       type: object
       additionalProperties: false

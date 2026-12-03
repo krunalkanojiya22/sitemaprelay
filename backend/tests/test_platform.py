@@ -45,7 +45,8 @@ def test_not_ready_when_schema_is_behind(client, migrated):
     try:
         response = client.get("/readyz")
         assert response.status_code == 503
-        assert response.json()["checks"] == {"database": "ok", "schema": "unavailable"}
+        checks = response.json()["checks"]
+        assert (checks["database"], checks["schema"]) == ("ok", "unavailable")
         validate_response("get", "/readyz", response)
     finally:
         with migrated.begin() as conn:

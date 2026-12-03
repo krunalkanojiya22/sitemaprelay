@@ -44,7 +44,7 @@ def evaluate(
                 semantic = search.query_vector(db, settings, embedder, site.id, query["q"])
                 if semantic.vector is None:
                     raise SystemExit(f"hybrid retrieval unavailable: {semantic.fallback}")
-            response = search.search(db, settings, site_key, query["q"], TOP, semantic)
+            response = search.search(db, settings, site_key, query["q"], TOP, semantic, count=False)
             timings[mode].append((time.perf_counter() - started) * 1000)
             urls = [r.url for r in response.results]
             row[mode] = {"ok": judge(query, urls), "urls": urls}

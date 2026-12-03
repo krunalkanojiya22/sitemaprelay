@@ -14,6 +14,10 @@ DOCUMENT_PREFIX = "search_document: "
 REVISION_TTL_SECONDS = 60
 
 
+PROBE_TIMEOUT_SECONDS = 1.5
+PROBE_TTL_SECONDS = 10.0
+
+
 class ModelError(Exception):
     """reason: unavailable, timeout, model_missing, revision_mismatch or bad_response."""
 
@@ -32,6 +36,8 @@ class Embedder:
         self._broken_until = 0.0
         self._broken_reason = "unavailable"
         self._lock = threading.Lock()
+        self._probe_until = 0.0
+        self._probe_state = "unavailable"
 
     def _request(self, method: str, path: str, timeout: float, **kwargs) -> dict:
         try:
@@ -63,6 +69,27 @@ class Embedder:
         if found != self.settings.embedding_revision:
             raise ModelError("revision_mismatch", found)
         self._verified_until = time.monotonic() + REVISION_TTL_SECONDS
+
+    def probe(self) -> str:
+        """State for readiness and metrics: ok, disabled, or why the model cannot be used.
+
+        Cached briefly so frequent probes never load the model server.
+        """
+        if not self.settings.hybrid_enabled:
+            return "disabled"
+        with self._lock:
+            if time.monotonic() < self._probe_until:
+                return self._probe_state
+        try:
+            # Not verify(): its 60 s cache would report "ok" while the server is down.
+            found = self.installed_revision(PROBE_TIMEOUT_SECONDS)
+            state = "ok" if found == self.settings.embedding_revision else "revision_mismatch"
+        except ModelError as exc:
+            state = exc.reason
+        with self._lock:
+            self._probe_state = state
+            self._probe_until = time.monotonic() + PROBE_TTL_SECONDS
+        return state
 
     def embed(self, texts: list[str], timeout: float) -> list[list[float]]:
         self.verify(timeout)

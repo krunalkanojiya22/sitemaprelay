@@ -3,9 +3,10 @@
 Makes a website searchable for people and AI agents from its sitemap. The build order is in
 [plans/V1-DEVELOPMENT-PLAN.md](plans/V1-DEVELOPMENT-PLAN.md).
 
-**Status: Phase 4 (agent installation).** Accounts, DNS verification, indexing, search, a
-Markdown API for agents, install snippets and installation checks work. The release phase is
-not done.
+**Status: Phase 5A (local release candidate) passes** ([checklist](docs/release-checklist.md)).
+Accounts, DNS verification, indexing, search, a Markdown API for agents, install snippets,
+metrics, backup and restore work locally. The production rollout (5B) has not started and needs
+the owner's explicit permission.
 
 ## Requirements
 
@@ -38,7 +39,7 @@ Sign in, open **Operator**, create a workspace and send the owner the one-time l
 | `backend/` | FastAPI app, worker, CLI, Alembic migrations, tests |
 | `frontend/` | React dashboard (Vite, Tailwind, shadcn/ui) |
 | `docker/` | Worker network firewall |
-| `docs/` | Access rules, contract policy, [indexing](docs/indexing.md), [search](docs/search.md), [installation](docs/installation.md), operations, phase evidence |
+| `docs/` | Access rules, contract policy, [indexing](docs/indexing.md), [search](docs/search.md), [installation](docs/installation.md), [operations](docs/operations.md), [operator](docs/runbook-operator.md) and [customer](docs/runbook-customer.md) runbooks, [release checklist](docs/release-checklist.md), phase evidence |
 | `scripts/` | Test agent and latency measurement |
 | `eval/` | Judged search queries |
 

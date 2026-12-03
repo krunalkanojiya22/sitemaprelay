@@ -14,7 +14,17 @@
 | `ollama-pull` | One-off model download (`make model`) | egress |
 
 `/healthz` reports the process is alive. `/readyz` reports database and schema readiness
-and deliberately ignores Ollama.
+(these decide `ready` or `not_ready`) and also names the model state in `checks.model`
+(`ok`, `disabled`, or why it is unusable). A model problem never makes the service not ready:
+searches fall back to keywords.
+
+`GET /metrics` (Prometheus text) exists only when `METRICS_TOKEN` is set and needs
+`Authorization: Bearer <token>`. It carries request latency and error counts by route template,
+sync age, retries, queue ages and fallback volume. Neither metrics nor logs contain queries,
+site keys, hostnames or tokens. See the [operator runbook](runbook-operator.md) for alert starting points.
+
+Backups: `make backup`, and `make restore-check DUMP=...` to prove one in a fresh stack.
+The local release gates and results are in [release-checklist.md](release-checklist.md).
 
 The internal network has no route out. The worker reaches the internet only through the
 firewalled `worker-net`. The model is downloaded by `make model`.

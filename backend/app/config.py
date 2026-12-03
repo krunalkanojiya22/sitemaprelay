@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     static_dir: Path | None = None
 
     invites_enabled: bool = True
+    # Bearer token for /metrics. Empty means the endpoint does not exist.
+    metrics_token: str = ""
     activation_enabled: bool = True
     dns_nameservers: str = ""
     challenge_ttl_hours: int = 72

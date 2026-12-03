@@ -195,7 +195,9 @@ def search(
     query: str,
     limit: int,
     semantic: QueryVector,
+    count: bool = True,
 ) -> schemas.SearchResponse:
+    """count=False keeps benchmark runs out of the visitor search statistics."""
     # Checked again here: the site may have been disabled while the model was working.
     site = active_site(db, site_key)
     keywords = keyword_ranking(db, site.id, query)
@@ -235,7 +237,8 @@ def search(
         index_status=_index_status(db, site.id),
         results=results,
     )
-    _count(db, site.id, mode, semantic.fallback)
+    if count:
+        _count(db, site.id, mode, semantic.fallback)
     db.commit()
     return response
 

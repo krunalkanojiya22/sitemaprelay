@@ -4,6 +4,7 @@ import time
 from starlette.datastructures import Headers, MutableHeaders
 
 from app.errors import error_response
+from app.metrics import RequestStats
 
 log = logging.getLogger("sitemaprelay.request")
 
@@ -17,9 +18,10 @@ CSP = (
 class HttpGuard:
     """Body size limit, origin check, security headers, and a log without query strings."""
 
-    def __init__(self, app, allowed_origins: set[str]):
+    def __init__(self, app, allowed_origins: set[str], stats: RequestStats | None = None):
         self.app = app
         self.allowed_origins = allowed_origins
+        self.stats = stats
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -75,5 +77,9 @@ class HttpGuard:
         try:
             await self.app(scope, replay, send_wrapper)
         finally:
-            elapsed = (time.perf_counter() - started) * 1000
-            log.info("%s %s %s %.1fms", scope["method"], path, status, elapsed)
+            seconds = time.perf_counter() - started
+            # Route template, never the raw path: paths can carry site keys and tokens.
+            route = getattr(scope.get("route"), "path", None) or "unmatched"
+            log.info("%s %s %s %.1fms", scope["method"], route, status, seconds * 1000)
+            if self.stats is not None:
+                self.stats.record(route, scope["method"], status, seconds)
