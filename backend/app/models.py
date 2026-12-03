@@ -185,6 +185,8 @@ class Site(Base):
     generation: Mapped[int] = mapped_column(default=1, server_default=text("1"))
     verified_at: Mapped[datetime | None] = mapped_column(Timestamp)
     next_sync_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    install_checked_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    install_report: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))
     last_successful_sync_at: Mapped[datetime | None] = mapped_column(Timestamp)
     created_at: Mapped[datetime] = created()
 

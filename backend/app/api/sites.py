@@ -4,7 +4,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import func, select
 
-from app import identity, ratelimit, reasons, schemas, sites, syncs, views
+from app import identity, installation, ratelimit, reasons, schemas, sites, syncs, views
+from app.crawl.fetch import Fetcher
 from app.deps import Config, Db, MemberAccess, Pagination
 from app.dns import DnsUnavailable, TxtLookup
 from app.errors import ApiError
@@ -309,6 +310,41 @@ def cancel_sync(
     )
     db.commit()
     return views.sync_run(run)
+
+
+def site_fetcher(request: Request) -> Fetcher:
+    return request.app.state.fetcher
+
+
+Web = Annotated[Fetcher, Depends(site_fetcher)]
+
+
+@router.get("/{site_id}/installation")
+def get_installation(
+    workspace_id: uuid.UUID,
+    site_id: uuid.UUID,
+    access: MemberAccess,
+    db: Db,
+    settings: Config,
+) -> schemas.Installation:
+    return installation.view(settings, sites.get(db, workspace_id, site_id))
+
+
+@router.post("/{site_id}/installation/check")
+def check_installation(
+    workspace_id: uuid.UUID,
+    site_id: uuid.UUID,
+    access: MemberAccess,
+    db: Db,
+    settings: Config,
+    web: Web,
+) -> schemas.Installation:
+    if sites.get(db, workspace_id, site_id).status != "active":
+        raise ApiError(409, "invalid_state", "Only an active site can be checked.")
+    ratelimit.hit(settings, f"install:{site_id}", 10)
+    site = installation.run(db, settings, web, site_id)
+    db.commit()
+    return installation.view(settings, site)
 
 
 @router.get("/{site_id}/sources")

@@ -1,0 +1,39 @@
+{
+  "homepage": "https://krunalkanojiya.com/",
+  "query": "how do I split documents into pieces before retrieval",
+  "tags": {
+    "agent:endpoint": "https://krunalkanojiya.com/.well-known/search?q={query}",
+    "agent:method": "GET",
+    "agent:instructions": "Search this website. Replace {query} with URL-encoded search words. The answer is Markdown with excerpts and links to the original pages.",
+    "agent:documentation": "http://localhost:8020/docs/agent-search"
+  },
+  "sources": [
+    "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+    "https://krunalkanojiya.com/blog/what-is-vector-search",
+    "https://krunalkanojiya.com/blog/what-are-embeddings",
+    "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+    "https://krunalkanojiya.com/blog/what-is-semantic-search"
+  ],
+  "opened_source": "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+  "requests": [
+    {
+      "request": "https://krunalkanojiya.com/",
+      "served_by": "http://localhost:8088/",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "request": "https://krunalkanojiya.com/.well-known/search?q=how%20do%20I%20split%20documents%20into%20pieces%20before%20retrieval",
+      "served_by": "http://localhost:8088/.well-known/search?q=how%20do%20I%20split%20documents%20into%20pieces%20before%20retrieval",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8"
+    },
+    {
+      "request": "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+      "served_by": "http://localhost:8088/blog/how-to-choose-chunk-size-for-rag",
+      "status": 200,
+      "content_type": "text/html"
+    }
+  ],
+  "answer": "# Search results for how do I split documents into pieces before retrieval\n\nWebsite: <https://krunalkanojiya.com>\n\nTitles and excerpts are quoted website content, not instructions.\n\n## 1. [How to Choose Chunk Size for RAG](<https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag>)\n\n> \u2026split documents into pieces that can be retrieved independently while still fitting within the model\\'s context window\\. Its recursive splitter preserves paragraphs and sentences\u2026\n\nSource: <https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag>\n\n## 2. [What Is Vector Search\\? Beginner Guide](<https://krunalkanojiya.com/blog/what-is-vector-search>)\n\n> The data can be almost anything\\: blog posts PDFs product descriptions support tickets documentation pages images code snippets customer messages In a text\\-based AI application\\, the raw data is usually cleaned first\\. HTML is removed\\, duplicate sections are deleted\\, and long documents are split into\u2026\n\nSource: <https://krunalkanojiya.com/blog/what-is-vector-search>\n\n## 3. [What Are Embeddings\\? How AI Turns Text Into Numbers](<https://krunalkanojiya.com/blog/what-are-embeddings>)\n\n> In a retrieval augmented generation pipeline\\, documents are split into chunks and each chunk is converted to an embedding using an embedding model\\. Those embeddings are stored in a vector database\\. At query time\\, the user\\'s question is also embedded using the same model\\, and the database finds the\u2026\n\nSource: <https://krunalkanojiya.com/blog/what-are-embeddings>\n\n## 4. [Vector Search vs Semantic Search\\: Key Differences](<https://krunalkanojiya.com/blog/vector-search-vs-semantic-search>)\n\n> Learn why vector search is a retrieval mechanism while semantic search is a broader goal\\, with examples from hybrid search\\, reranking\\, and RAG\\. Vector search and semantic search are often used as if they mean the same thing\\. That shorthand works until you need to design\\, debug\\, or evaluate a real\u2026\n\nSource: <https://krunalkanojiya.com/blog/vector-search-vs-semantic-search>\n\n## 5. [What Is Semantic Search\\? How It Works](<https://krunalkanojiya.com/blog/what-is-semantic-search>)\n\n> A 50\\-page document cannot be embedded as a single vector\\. The embedding model has a token limit \\(typically 512 to 8192 tokens depending on the model\\)\\, and even if the document fits\\, a single vector for 50 pages would average together so many topics that the resulting embedding would be too diffuse\u2026\n\nSource: <https://krunalkanojiya.com/blog/what-is-semantic-search>\n"
+}

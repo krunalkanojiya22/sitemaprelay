@@ -162,6 +162,7 @@ def update(db: Session, settings: Settings, actor: User, site: Site, changes: di
         site.sitemap_url = sitemap
         site.status = "pending_verification"
         site.verified_at = site.next_sync_at = site.last_successful_sync_at = None
+        site.install_checked_at = site.install_report = None
         try:
             db.flush()
         except IntegrityError as exc:

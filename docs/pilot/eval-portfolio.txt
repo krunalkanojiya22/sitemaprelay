@@ -1,0 +1,976 @@
+{
+  "min_similarity": 0.6,
+  "summary": {
+    "test/empty": {
+      "queries": 5,
+      "keyword": 5,
+      "hybrid": 5
+    },
+    "test/exact": {
+      "queries": 6,
+      "keyword": 6,
+      "hybrid": 6
+    },
+    "test/natural": {
+      "queries": 9,
+      "keyword": 3,
+      "hybrid": 9
+    },
+    "tune/empty": {
+      "queries": 5,
+      "keyword": 5,
+      "hybrid": 4
+    },
+    "tune/exact": {
+      "queries": 6,
+      "keyword": 6,
+      "hybrid": 6
+    },
+    "tune/natural": {
+      "queries": 8,
+      "keyword": 4,
+      "hybrid": 8
+    }
+  },
+  "latency": {
+    "keyword": {
+      "p50_ms": 3.4,
+      "p95_ms": 9.3
+    },
+    "hybrid": {
+      "p50_ms": 61.5,
+      "p95_ms": 108.7
+    }
+  },
+  "paraphrase_wins": [
+    "why does my chatbot give wrong answers even though it looks things up",
+    "should I retrain the model or just give it my documents",
+    "reading scanned files and spreadsheets in a document into a knowledge base",
+    "what makes websites appear higher in search results",
+    "monitoring signals needed to understand a running system",
+    "hiring a firm to move my online store to a new platform",
+    "why is a very large context window not always a good idea",
+    "how does a model learn from its mistakes by passing errors backwards",
+    "how to measure whether answers from retrieved documents are any good",
+    "why ordinary database indexes cannot find similar items"
+  ],
+  "hybrid_regressions": [
+    "how to train a puppy"
+  ],
+  "queries": [
+    {
+      "q": "HNSW algorithm",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/hnsw-algorithm-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/hnsw-algorithm-explained",
+          "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+          "https://krunalkanojiya.com/blog/exact-vs-approximate-nearest-neighbor",
+          "https://krunalkanojiya.com/blog/ivf-index-explained",
+          "https://krunalkanojiya.com/blog/category/vector-search"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/hnsw-algorithm-explained",
+          "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+          "https://krunalkanojiya.com/blog/exact-vs-approximate-nearest-neighbor",
+          "https://krunalkanojiya.com/blog/category/vector-search",
+          "https://krunalkanojiya.com/blog/vector-database-in-rag"
+        ]
+      }
+    },
+    {
+      "q": "product quantization",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/product-quantization-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/product-quantization-explained",
+          "https://krunalkanojiya.com/blog/ivf-index-explained",
+          "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+          "https://krunalkanojiya.com/blog/category/vector-search",
+          "https://krunalkanojiya.com/blog/evaluation-inference-deployment"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/product-quantization-explained",
+          "https://krunalkanojiya.com/blog/category/vector-search",
+          "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+          "https://krunalkanojiya.com/blog/ivf-index-explained",
+          "https://krunalkanojiya.com/blog/evaluation-inference-deployment"
+        ]
+      }
+    },
+    {
+      "q": "pgvector PostgreSQL",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/pgvector-postgresql-guide",
+        "https://krunalkanojiya.com/blog/pgvector-vs-pinecone"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pgvector-postgresql-guide",
+          "https://krunalkanojiya.com/blog/best-open-source-vector-databases",
+          "https://krunalkanojiya.com/blog/vector-database-vs-traditional-database",
+          "https://krunalkanojiya.com/blog/pgvector-vs-pinecone",
+          "https://krunalkanojiya.com/blog/what-is-vector-search"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pgvector-postgresql-guide",
+          "https://krunalkanojiya.com/blog/pgvector-vs-pinecone",
+          "https://krunalkanojiya.com/blog/best-open-source-vector-databases",
+          "https://krunalkanojiya.com/blog/vector-database-vs-traditional-database",
+          "https://krunalkanojiya.com/blog/how-to-choose-a-vector-database"
+        ]
+      }
+    },
+    {
+      "q": "KV cache",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/kv-cache-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/kv-cache-explained",
+          "https://krunalkanojiya.com/blog/transformer-architecture-attention",
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained",
+          "https://krunalkanojiya.com/blog/evaluation-inference-deployment",
+          "https://krunalkanojiya.com/blog/category/llms"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/kv-cache-explained",
+          "https://krunalkanojiya.com/blog/transformer-architecture-attention",
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained",
+          "https://krunalkanojiya.com/blog/evaluation-inference-deployment",
+          "https://krunalkanojiya.com/blog/category/llms"
+        ]
+      }
+    },
+    {
+      "q": "bubble sort Rust",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/bubble-sort-algorithm",
+        "https://krunalkanojiya.com/blog/recursive-bubble-sort-algorithm",
+        "https://krunalkanojiya.com/blog/bubble-sort-vs-selection-sort-vs-insertion-sort"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/bubble-sort-algorithm",
+          "https://krunalkanojiya.com/blog/recursive-bubble-sort-algorithm",
+          "https://krunalkanojiya.com/blog/bubble-sort-vs-selection-sort-vs-insertion-sort",
+          "https://krunalkanojiya.com/blog/category/sorting",
+          "https://krunalkanojiya.com/blog/insertion-sort-algorithm"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/bubble-sort-algorithm",
+          "https://krunalkanojiya.com/blog/recursive-bubble-sort-algorithm",
+          "https://krunalkanojiya.com/blog/bubble-sort-vs-selection-sort-vs-insertion-sort",
+          "https://krunalkanojiya.com/blog/category/sorting",
+          "https://krunalkanojiya.com/blog"
+        ]
+      }
+    },
+    {
+      "q": "Mosaic AI Agent Framework",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/mosaic-ai-agent-framework"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/mosaic-ai-agent-framework",
+          "https://krunalkanojiya.com/blog/category/ai-engineering",
+          "https://krunalkanojiya.com/blog/databricks-vs-snowflake"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/mosaic-ai-agent-framework",
+          "https://krunalkanojiya.com/blog/category/ai-engineering",
+          "https://krunalkanojiya.com/blog/databricks-vs-snowflake",
+          "https://krunalkanojiya.com/blog/databricks-lakehouse-fundamentals-guide",
+          "https://krunalkanojiya.com/blog/physical-ai-for-ml-engineers"
+        ]
+      }
+    },
+    {
+      "q": "IVF index",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/ivf-index-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/ivf-index-explained",
+          "https://krunalkanojiya.com/blog/what-is-vector-indexing",
+          "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+          "https://krunalkanojiya.com/blog/product-quantization-explained",
+          "https://krunalkanojiya.com/blog/how-vector-databases-work"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/ivf-index-explained",
+          "https://krunalkanojiya.com/blog/what-is-vector-indexing",
+          "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+          "https://krunalkanojiya.com/blog/how-vector-databases-work",
+          "https://krunalkanojiya.com/blog/category/vector-search"
+        ]
+      }
+    },
+    {
+      "q": "Pinecone vs Qdrant",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/pinecone-vs-qdrant",
+        "https://krunalkanojiya.com/blog/pinecone-vs-weaviate-vs-milvus-vs-qdrant"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pinecone-vs-qdrant",
+          "https://krunalkanojiya.com/blog/pinecone-vs-weaviate-vs-milvus-vs-qdrant",
+          "https://krunalkanojiya.com/blog/pgvector-vs-pinecone",
+          "https://krunalkanojiya.com/blog/category/vector-search",
+          "https://krunalkanojiya.com/blog/qdrant-vs-weaviate"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pinecone-vs-qdrant",
+          "https://krunalkanojiya.com/blog/category/vector-search",
+          "https://krunalkanojiya.com/blog/pgvector-vs-pinecone",
+          "https://krunalkanojiya.com/blog/pinecone-vs-weaviate-vs-milvus-vs-qdrant",
+          "https://krunalkanojiya.com/blog/qdrant-vs-weaviate"
+        ]
+      }
+    },
+    {
+      "q": "TurboQuant",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained",
+          "https://krunalkanojiya.com/blog/category/llms",
+          "https://krunalkanojiya.com/blog/product-quantization-explained"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained",
+          "https://krunalkanojiya.com/blog/category/llms",
+          "https://krunalkanojiya.com/blog/product-quantization-explained"
+        ]
+      }
+    },
+    {
+      "q": "merge sort",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/merge-sort-algorithm"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/merge-sort-algorithm",
+          "https://krunalkanojiya.com/blog/quick-sort-algorithm",
+          "https://krunalkanojiya.com/blog/category/sorting",
+          "https://krunalkanojiya.com/blog/dense-vs-sparse-vectors",
+          "https://krunalkanojiya.com/blog/insertion-sort-algorithm"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/merge-sort-algorithm",
+          "https://krunalkanojiya.com/blog/category/sorting",
+          "https://krunalkanojiya.com/blog/quick-sort-algorithm",
+          "https://krunalkanojiya.com/blog/insertion-sort-algorithm",
+          "https://krunalkanojiya.com/blog/selection-sort-algorithm"
+        ]
+      }
+    },
+    {
+      "q": "Lakebase LTAP",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/lakebase-ltap-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/lakebase-ltap-explained",
+          "https://krunalkanojiya.com/blog/category/data-engineering"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/lakebase-ltap-explained",
+          "https://krunalkanojiya.com/blog/category/data-engineering"
+        ]
+      }
+    },
+    {
+      "q": "cross-encoders",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/dual-encoders-vs-cross-encoders-search-pipeline",
+        "https://krunalkanojiya.com/blog/rag-reranking-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/dual-encoders-vs-cross-encoders-search-pipeline",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search",
+          "https://krunalkanojiya.com/blog/vector-query-lifecycle-explained",
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+          "https://krunalkanojiya.com/blog/rag-reranking-explained"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/dual-encoders-vs-cross-encoders-search-pipeline",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search",
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+          "https://krunalkanojiya.com/blog/category/rag",
+          "https://krunalkanojiya.com/blog/rag-reranking-explained"
+        ]
+      }
+    },
+    {
+      "q": "how do I split documents into pieces before retrieval",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+          "https://krunalkanojiya.com/blog/what-is-vector-search",
+          "https://krunalkanojiya.com/blog/vector-database",
+          "https://krunalkanojiya.com/blog/what-are-embeddings"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+          "https://krunalkanojiya.com/blog/what-is-vector-search",
+          "https://krunalkanojiya.com/blog/what-are-embeddings",
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search"
+        ]
+      }
+    },
+    {
+      "q": "why does my chatbot give wrong answers even though it looks things up",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/why-rag-fails"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": [
+          "https://krunalkanojiya.com/blog/what-is-vector-search"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/what-is-vector-search",
+          "https://krunalkanojiya.com/blog/why-rag-fails",
+          "https://krunalkanojiya.com/blog/bubble-sort-algorithm",
+          "https://krunalkanojiya.com/blog/rag-structured-data",
+          "https://krunalkanojiya.com/blog/fine-tuning-rlhf"
+        ]
+      }
+    },
+    {
+      "q": "turning words into numbers so computers understand meaning",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/what-are-embeddings",
+        "https://krunalkanojiya.com/blog/embeddings-representation-learning",
+        "https://krunalkanojiya.com/blog/how-embeddings-work-in-rag"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/what-are-embeddings",
+          "https://krunalkanojiya.com/blog/what-is-a-vector-in-machine-learning",
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/probability-statistics-for-ai",
+          "https://krunalkanojiya.com/blog/rag-vs-traditional-search"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/what-are-embeddings",
+          "https://krunalkanojiya.com/blog/what-is-a-vector-in-machine-learning",
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained",
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/rag-vs-traditional-search"
+        ]
+      }
+    },
+    {
+      "q": "should I retrain the model or just give it my documents",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/rag-vs-fine-tuning"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/what-is-rag-in-ai",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search",
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained",
+          "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained",
+          "https://krunalkanojiya.com/blog/rag-vs-fine-tuning",
+          "https://krunalkanojiya.com/blog/prompting-rag-in-context-learning",
+          "https://krunalkanojiya.com/blog/what-is-rag-in-ai"
+        ]
+      }
+    },
+    {
+      "q": "reading scanned files and spreadsheets in a document into a knowledge base",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/pdf-ingestion-for-rag"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pdf-ingestion-for-rag",
+          "https://krunalkanojiya.com/blog/prompting-rag-in-context-learning",
+          "https://krunalkanojiya.com/blog/rag-structured-data",
+          "https://krunalkanojiya.com/blog/how-vector-databases-work",
+          "https://krunalkanojiya.com/blog/rag-architecture-explained"
+        ]
+      }
+    },
+    {
+      "q": "how can a search engine combine keyword matching with meaning",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/hybrid-search-for-rag",
+        "https://krunalkanojiya.com/blog/rag-vs-traditional-search",
+        "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search",
+          "https://krunalkanojiya.com/blog/what-is-vector-search",
+          "https://krunalkanojiya.com/blog/best-open-source-vector-databases",
+          "https://krunalkanojiya.com/blog/dense-vs-sparse-vectors"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search",
+          "https://krunalkanojiya.com/blog/how-google-ranks-content",
+          "https://krunalkanojiya.com/blog/rag-vs-traditional-search",
+          "https://krunalkanojiya.com/blog/pgvector-vs-pinecone"
+        ]
+      }
+    },
+    {
+      "q": "what makes websites appear higher in search results",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/how-google-ranks-content"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": [
+          "https://krunalkanojiya.com/blog/rag-vs-langchain",
+          "https://krunalkanojiya.com/blog/top-shopify-development-companies-usa"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/top-shopify-development-companies-usa",
+          "https://krunalkanojiya.com/blog/how-google-ranks-content",
+          "https://krunalkanojiya.com/blog/rag-vs-langchain",
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search",
+          "https://krunalkanojiya.com/blog/dense-vs-sparse-vectors"
+        ]
+      }
+    },
+    {
+      "q": "teaching a language model to follow instructions using human ratings",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://krunalkanojiya.com/blog/fine-tuning-rlhf"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/fine-tuning-rlhf"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/fine-tuning-rlhf",
+          "https://krunalkanojiya.com/blog/prompting-rag-in-context-learning",
+          "https://krunalkanojiya.com/blog/category/llms",
+          "https://krunalkanojiya.com/blog/transformer-architecture-attention"
+        ]
+      }
+    },
+    {
+      "q": "monitoring signals needed to understand a running system",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/four-pillars-of-observability"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": [
+          "https://krunalkanojiya.com/blog/exploration-hacking-llm-rl-resistance",
+          "https://krunalkanojiya.com/blog/rag-vs-traditional-search",
+          "https://krunalkanojiya.com/blog/pgvector-postgresql-guide",
+          "https://krunalkanojiya.com/blog/why-rag-fails",
+          "https://krunalkanojiya.com/blog/fine-tuning-rlhf"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/exploration-hacking-llm-rl-resistance",
+          "https://krunalkanojiya.com/blog/fine-tuning-rlhf",
+          "https://krunalkanojiya.com/blog/why-rag-fails",
+          "https://krunalkanojiya.com/blog/four-pillars-of-observability",
+          "https://krunalkanojiya.com/blog/rag-vs-traditional-search"
+        ]
+      }
+    },
+    {
+      "q": "hiring a firm to move my online store to a new platform",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/best-shopify-migration-agencies-usa"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/top-shopify-development-companies-usa",
+          "https://krunalkanojiya.com/blog/best-shopify-migration-agencies-usa",
+          "https://krunalkanojiya.com/blog/custom-shopify-app-development-companies-usa",
+          "https://krunalkanojiya.com/blog/ucp-vs-acp-vs-mcp-shopify-protocols",
+          "https://krunalkanojiya.com/blog"
+        ]
+      }
+    },
+    {
+      "q": "why is a very large context window not always a good idea",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/why-1m-tokens-is-a-trap"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": [
+          "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+          "https://krunalkanojiya.com/blog/why-1m-tokens-is-a-trap",
+          "https://krunalkanojiya.com/blog/category/llms",
+          "https://krunalkanojiya.com/blog/prompting-rag-in-context-learning",
+          "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained"
+        ]
+      }
+    },
+    {
+      "q": "how does a model learn from its mistakes by passing errors backwards",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/neural-networks-backpropagation"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/linear-algebra-and-calculus-the-math-your-ai-model-runs-on",
+          "https://krunalkanojiya.com/blog/neural-networks-backpropagation",
+          "https://krunalkanojiya.com/blog/physical-ai-for-ml-engineers",
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/fine-tuning-rlhf"
+        ]
+      }
+    },
+    {
+      "q": "querying tables of business data with a language model",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/rag-structured-data"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/rag-structured-data",
+          "https://krunalkanojiya.com/blog/data-lake-vs-data-warehouse-vs-databricks-lakehouse",
+          "https://krunalkanojiya.com/blog/mosaic-ai-agent-framework",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search",
+          "https://krunalkanojiya.com/blog/rag-vs-fine-tuning"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/rag-structured-data",
+          "https://krunalkanojiya.com/blog/what-is-semantic-search",
+          "https://krunalkanojiya.com/blog/mosaic-ai-agent-framework",
+          "https://krunalkanojiya.com/blog/hybrid-search-for-rag",
+          "https://krunalkanojiya.com/blog/rag-vs-fine-tuning"
+        ]
+      }
+    },
+    {
+      "q": "how to measure whether answers from retrieved documents are any good",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/rag-evaluation-engineering"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": [
+          "https://krunalkanojiya.com/blog/why-rag-fails",
+          "https://krunalkanojiya.com/blog/rag-vs-traditional-search",
+          "https://krunalkanojiya.com/blog/what-is-rag-in-ai",
+          "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+          "https://krunalkanojiya.com/blog/vector-search-vs-semantic-search"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/rag-vs-traditional-search",
+          "https://krunalkanojiya.com/blog/how-to-choose-chunk-size-for-rag",
+          "https://krunalkanojiya.com/blog/rag-evaluation-engineering",
+          "https://krunalkanojiya.com/blog/rag-architecture-explained",
+          "https://krunalkanojiya.com/blog/how-to-choose-a-vector-database"
+        ]
+      }
+    },
+    {
+      "q": "compressing high dimensional vectors to save memory",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/product-quantization-explained",
+        "https://krunalkanojiya.com/blog/turboquant-ai-compression-explained"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/product-quantization-explained",
+          "https://krunalkanojiya.com/blog/dense-vs-sparse-vectors",
+          "https://krunalkanojiya.com/blog/vector-database-vs-elasticsearch",
+          "https://krunalkanojiya.com/blog/transformer-architecture-attention",
+          "https://krunalkanojiya.com/blog/kv-cache-explained"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/product-quantization-explained",
+          "https://krunalkanojiya.com/blog/dense-vs-sparse-vectors",
+          "https://krunalkanojiya.com/blog/transformer-architecture-attention",
+          "https://krunalkanojiya.com/blog/vector-database-vs-elasticsearch",
+          "https://krunalkanojiya.com/blog/kv-cache-explained"
+        ]
+      }
+    },
+    {
+      "q": "robots trained with machine learning",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/physical-ai-for-ml-engineers"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/physical-ai-for-ml-engineers"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/physical-ai-for-ml-engineers",
+          "https://krunalkanojiya.com/blog/category/ai-engineering",
+          "https://krunalkanojiya.com/blog/category/llms",
+          "https://krunalkanojiya.com/blog/linear-algebra-and-calculus-the-math-your-ai-model-runs-on",
+          "https://krunalkanojiya.com/blog/neural-networks-backpropagation"
+        ]
+      }
+    },
+    {
+      "q": "why ordinary database indexes cannot find similar items",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+        "https://krunalkanojiya.com/blog/vector-database-vs-traditional-database"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://krunalkanojiya.com/blog/how-similarity-search-works",
+          "https://krunalkanojiya.com/blog/why-traditional-indexes-fail-for-vector-search",
+          "https://krunalkanojiya.com/blog/vector-database-vs-traditional-database",
+          "https://krunalkanojiya.com/blog/vector-database-in-rag",
+          "https://krunalkanojiya.com/blog/vector-database"
+        ]
+      }
+    },
+    {
+      "q": "sourdough bread recipe",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "cheap flights to Tokyo",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "how to train a puppy",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": false,
+        "urls": [
+          "https://krunalkanojiya.com/blog/i-built-a-tiny-gpt-model-from-scratch",
+          "https://krunalkanojiya.com/blog/pretraining-language-modeling",
+          "https://krunalkanojiya.com/blog/transformer-architecture-attention",
+          "https://krunalkanojiya.com/blog/prompting-rag-in-context-learning"
+        ]
+      }
+    },
+    {
+      "q": "mortgage interest rates in Canada",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "kubernetes ingress controller yaml",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "knitting patterns for beginners",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "premier league football results",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "symptoms of vitamin D deficiency",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "best hiking boots for winter",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "iPhone battery replacement cost",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    }
+  ]
+}

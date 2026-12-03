@@ -18,6 +18,8 @@
 - Queries are not logged or stored. Only daily counts per site, mode and fallback reason are kept.
 - Responses are `no-store`. No cross-origin (CORS) headers are sent.
 
+The Markdown variant for agents is described in [installation](installation.md).
+
 ## Retrieval
 
 **Keyword.** PostgreSQL full-text search (English) over each page's title (weight A),

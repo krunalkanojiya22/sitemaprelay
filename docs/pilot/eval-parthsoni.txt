@@ -1,0 +1,595 @@
+{
+  "min_similarity": 0.6,
+  "summary": {
+    "test/empty": {
+      "queries": 5,
+      "keyword": 5,
+      "hybrid": 5
+    },
+    "test/exact": {
+      "queries": 4,
+      "keyword": 4,
+      "hybrid": 4
+    },
+    "test/natural": {
+      "queries": 5,
+      "keyword": 0,
+      "hybrid": 5
+    },
+    "tune/empty": {
+      "queries": 5,
+      "keyword": 5,
+      "hybrid": 5
+    },
+    "tune/exact": {
+      "queries": 4,
+      "keyword": 4,
+      "hybrid": 4
+    },
+    "tune/natural": {
+      "queries": 5,
+      "keyword": 0,
+      "hybrid": 5
+    }
+  },
+  "latency": {
+    "keyword": {
+      "p50_ms": 1.7,
+      "p95_ms": 5.8
+    },
+    "hybrid": {
+      "p50_ms": 47.9,
+      "p95_ms": 65.9
+    }
+  },
+  "paraphrase_wins": [
+    "how do I make my website load quicker",
+    "can blind people use my page with a screen reader",
+    "choosing a palette when you are not artistic",
+    "tips for someone who just started working for themselves",
+    "who can build a website for my business in Gujarat",
+    "making an interface less cluttered",
+    "persuading readers without being pushy",
+    "turning a mockup into a live site without losing detail",
+    "arranging elements into rows and columns",
+    "examples of previous client projects"
+  ],
+  "hybrid_regressions": [],
+  "queries": [
+    {
+      "q": "CSS grid",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/css-grid-mental-model/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/css-grid-mental-model/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/css-grid-mental-model/",
+          "https://parthsoni.in/blog/color-theory-for-developers/"
+        ]
+      }
+    },
+    {
+      "q": "WordPress",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+        "https://parthsoni.in/services/",
+        "https://parthsoni.in/",
+        "https://parthsoni.in/about/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/",
+          "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+          "https://parthsoni.in/about/",
+          "https://parthsoni.in/services/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/services/",
+          "https://parthsoni.in/about/",
+          "https://parthsoni.in/portfolio/"
+        ]
+      }
+    },
+    {
+      "q": "accessibility",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/accessibility-is-not-optional/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/accessibility-is-not-optional/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/services/",
+          "https://parthsoni.in/about/",
+          "https://parthsoni.in/blog/color-theory-for-developers/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/accessibility-is-not-optional/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/services/",
+          "https://parthsoni.in/about/",
+          "https://parthsoni.in/blog/color-theory-for-developers/"
+        ]
+      }
+    },
+    {
+      "q": "Framer",
+      "type": "exact",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/from-figma-to-framer/",
+        "https://parthsoni.in/services/",
+        "https://parthsoni.in/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/from-figma-to-framer/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/services/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/from-figma-to-framer/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/services/"
+        ]
+      }
+    },
+    {
+      "q": "colour theory",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/blog/color-theory-for-developers/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/color-theory-for-developers/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/color-theory-for-developers/"
+        ]
+      }
+    },
+    {
+      "q": "freelance",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/blog/a-freelancers-first-year/",
+        "https://parthsoni.in/about/",
+        "https://parthsoni.in/blog/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/a-freelancers-first-year/",
+          "https://parthsoni.in/about/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/blog/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/a-freelancers-first-year/",
+          "https://parthsoni.in/about/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/blog/"
+        ]
+      }
+    },
+    {
+      "q": "portfolio",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/portfolio/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/portfolio/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/portfolio/",
+          "https://parthsoni.in/services/",
+          "https://parthsoni.in/blog/a-freelancers-first-year/"
+        ]
+      }
+    },
+    {
+      "q": "scope creep",
+      "type": "exact",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/blog/a-freelancers-first-year/"
+      ],
+      "keyword": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/a-freelancers-first-year/"
+        ]
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/a-freelancers-first-year/"
+        ]
+      }
+    },
+    {
+      "q": "how do I make my website load quicker",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+        "https://parthsoni.in/services/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+          "https://parthsoni.in/services/",
+          "https://parthsoni.in/blog/accessibility-is-not-optional/",
+          "https://parthsoni.in/blog/css-grid-mental-model/"
+        ]
+      }
+    },
+    {
+      "q": "can blind people use my page with a screen reader",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/accessibility-is-not-optional/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/accessibility-is-not-optional/"
+        ]
+      }
+    },
+    {
+      "q": "choosing a palette when you are not artistic",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/color-theory-for-developers/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/color-theory-for-developers/",
+          "https://parthsoni.in/blog/designing-with-restraint/"
+        ]
+      }
+    },
+    {
+      "q": "tips for someone who just started working for themselves",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/blog/a-freelancers-first-year/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/a-freelancers-first-year/"
+        ]
+      }
+    },
+    {
+      "q": "who can build a website for my business in Gujarat",
+      "type": "natural",
+      "split": "tune",
+      "expected": [
+        "https://parthsoni.in/services/",
+        "https://parthsoni.in/",
+        "https://parthsoni.in/about/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/services/",
+          "https://parthsoni.in/portfolio/",
+          "https://parthsoni.in/",
+          "https://parthsoni.in/about/",
+          "https://parthsoni.in/blog/"
+        ]
+      }
+    },
+    {
+      "q": "making an interface less cluttered",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/blog/designing-with-restraint/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/designing-with-restraint/",
+          "https://parthsoni.in/blog/wordpress-without-the-bloat/"
+        ]
+      }
+    },
+    {
+      "q": "persuading readers without being pushy",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/blog/writing-that-converts/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/writing-that-converts/",
+          "https://parthsoni.in/blog/a-freelancers-first-year/"
+        ]
+      }
+    },
+    {
+      "q": "turning a mockup into a live site without losing detail",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/blog/from-figma-to-framer/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/services/",
+          "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+          "https://parthsoni.in/blog/from-figma-to-framer/",
+          "https://parthsoni.in/portfolio/",
+          "https://parthsoni.in/blog/writing-that-converts/"
+        ]
+      }
+    },
+    {
+      "q": "arranging elements into rows and columns",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/blog/css-grid-mental-model/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/blog/css-grid-mental-model/",
+          "https://parthsoni.in/blog/designing-with-restraint/",
+          "https://parthsoni.in/blog/color-theory-for-developers/"
+        ]
+      }
+    },
+    {
+      "q": "examples of previous client projects",
+      "type": "natural",
+      "split": "test",
+      "expected": [
+        "https://parthsoni.in/portfolio/"
+      ],
+      "keyword": {
+        "ok": false,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": [
+          "https://parthsoni.in/portfolio/",
+          "https://parthsoni.in/blog/a-freelancers-first-year/"
+        ]
+      }
+    },
+    {
+      "q": "sourdough bread recipe",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "cheap flights to Tokyo",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "how to train a puppy",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "mortgage interest rates in Canada",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "kubernetes ingress controller yaml",
+      "type": "empty",
+      "split": "tune",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "knitting patterns for beginners",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "premier league football results",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "symptoms of vitamin D deficiency",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "best hiking boots for winter",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    },
+    {
+      "q": "iPhone battery replacement cost",
+      "type": "empty",
+      "split": "test",
+      "expected": [],
+      "keyword": {
+        "ok": true,
+        "urls": []
+      },
+      "hybrid": {
+        "ok": true,
+        "urls": []
+      }
+    }
+  ]
+}

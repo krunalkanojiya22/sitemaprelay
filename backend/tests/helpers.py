@@ -29,7 +29,8 @@ class Api:
             method.upper(), template.format(**path), json=json, headers=sent, params=query
         )
         validate_response(method, template, response)
-        if response.status_code == 200 and "csrf_token" in response.json():
+        is_json = response.headers.get("content-type", "").startswith("application/json")
+        if response.status_code == 200 and is_json and "csrf_token" in response.json():
             self.session = response.json()
             self.csrf = self.session["csrf_token"]
         return response

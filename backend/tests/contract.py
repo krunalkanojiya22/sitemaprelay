@@ -32,6 +32,9 @@ def validate_response(method: str, template: str, response) -> None:
     if "content" not in declared:
         assert response.content == b""
         return
+    if "text/markdown" in declared["content"]:
+        assert response.headers["content-type"] == "text/markdown; charset=utf-8"
+        return
     ref = declared["content"]["application/json"]["schema"]["$ref"]
     validate_schema(ref.rsplit("/", 1)[1], response.json())
 

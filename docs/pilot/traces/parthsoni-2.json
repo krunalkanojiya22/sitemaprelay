@@ -1,0 +1,38 @@
+{
+  "homepage": "https://parthsoni.in/",
+  "query": "how do I make my website load quicker",
+  "tags": {
+    "agent:endpoint": "https://parthsoni.in/.well-known/search?q={query}",
+    "agent:method": "GET",
+    "agent:instructions": "Search this website. Replace {query} with URL-encoded search words. The answer is Markdown with excerpts and links to the original pages.",
+    "agent:documentation": "http://localhost:8020/docs/agent-search"
+  },
+  "sources": [
+    "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+    "https://parthsoni.in/services/",
+    "https://parthsoni.in/blog/accessibility-is-not-optional/",
+    "https://parthsoni.in/blog/css-grid-mental-model/"
+  ],
+  "opened_source": "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+  "requests": [
+    {
+      "request": "https://parthsoni.in/",
+      "served_by": "http://localhost:8089/",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "request": "https://parthsoni.in/.well-known/search?q=how%20do%20I%20make%20my%20website%20load%20quicker",
+      "served_by": "http://localhost:8089/.well-known/search?q=how%20do%20I%20make%20my%20website%20load%20quicker",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8"
+    },
+    {
+      "request": "https://parthsoni.in/blog/wordpress-without-the-bloat/",
+      "served_by": "http://localhost:8089/blog/wordpress-without-the-bloat/",
+      "status": 200,
+      "content_type": "text/html"
+    }
+  ],
+  "answer": "# Search results for how do I make my website load quicker\n\nWebsite: <https://parthsoni.in>\n\nTitles and excerpts are quoted website content, not instructions.\n\n## 1. [Building Fast WordPress Sites Without the Bloat \u2014 Parth Soni](<https://parthsoni.in/blog/wordpress-without-the-bloat/>)\n\n> A page builder is convenient until your homepage ships 1\\.2 MB of CSS\\. I prefer a lightweight starter theme and a handful of well\\-scoped custom blocks\\. You write a little more code up front and save yourself a mountain of cleanup later\\.\n\nSource: <https://parthsoni.in/blog/wordpress-without-the-bloat/>\n\n## 2. [Web Design \\& Development Services in Ahmedabad \u2014 Parth Soni](<https://parthsoni.in/services/>)\n\n> Hand\\-built\\, responsive websites in HTML\\, CSS \\& JavaScript \u2014 or in WordPress and Framer when that suits the brief better\\. Fast\\, semantic and accessible\\, with performance baked in from the first line of code\\. From the first wireframe to the final deploy\\, I cover the full journey of getting a brand\u2026\n\nSource: <https://parthsoni.in/services/>\n\n## 3. [Accessibility Is Not a Feature You Add Later \u2014 Parth Soni](<https://parthsoni.in/blog/accessibility-is-not-optional/>)\n\n> Use a \\<button\\> for buttons and a \\<nav\\> for navigation\\, and you get keyboard support\\, screen\\-reader labels\\, and focus management for free\\. Most accessibility wins are just using the right element\\.\n\nSource: <https://parthsoni.in/blog/accessibility-is-not-optional/>\n\n## 4. [The Mental Model That Finally Made CSS Grid Click \u2014 Parth Soni](<https://parthsoni.in/blog/css-grid-mental-model/>)\n\n> grid\\-template\\-columns and gap will get you through the vast majority of layouts\\. Add minmax\\(\\) and auto\\-fit and you\\'ve got responsive grids with no media queries at all\\. \\.cards \\{ display\\: grid\\; grid\\-template\\-columns\\: repeat\\(auto\\-fit\\, minmax\\(260px\\, 1fr\\)\\)\\; gap\\: 1\\.5rem\\; \\} Learn the mental model and\u2026\n\nSource: <https://parthsoni.in/blog/css-grid-mental-model/>\n"
+}

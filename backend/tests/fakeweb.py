@@ -84,7 +84,8 @@ class FakeWeb:
     def handle(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         url = f"https://{request.headers['host']}{request.url.raw_path.decode()}"
-        reply = self.replies.get(url, Reply(b"", 404, {}))
+        # A reply registered without a query string answers any query.
+        reply = self.replies.get(url) or self.replies.get(url.split("?")[0], Reply(b"", 404, {}))
         if callable(reply):
             reply = reply(request)
         if isinstance(reply, BaseException):

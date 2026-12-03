@@ -1,0 +1,16 @@
+## missing-tags
+FAIL tags: Missing from the server-rendered homepage: agent:endpoint, agent:method, agent:instructions, agent:documentation.
+installation failed
+
+## wrong-site
+FAIL results: The test search returned no pages. Check the site key and index.
+installation failed
+
+## wrong-type
+FAIL content_type: The route must pass on Content-Type: text/markdown; charset=utf-8.
+installation failed
+
+## no-upstream
+FAIL route: /.well-known/search answered HTTP 502.
+installation failed
+

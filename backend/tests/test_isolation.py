@@ -45,6 +45,8 @@ WORKSPACE_CALLS = [
     ("post", SITE + "/syncs", None),
     ("post", SITE + "/syncs/{run_id}/cancel", None),
     ("get", SITE + "/sources", None),
+    ("get", SITE + "/installation", None),
+    ("post", SITE + "/installation/check", None),
 ]
 OPERATOR_CALLS = [
     ("get", OPERATOR, None),

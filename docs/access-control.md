@@ -23,7 +23,8 @@ per-site assignments in v1.
 - Demoting or removing someone revokes the pending invitations they issued; removal also
   revokes pending invitations to their email.
 
-Search under `/api/public/` needs no account: anyone with a site key can search an active
+Members (owner or editor) can view the install panel and run installation checks. Search
+under `/api/public/` needs no account: anyone with a site key can search an active
 site's indexed pages.
 
 ## Authentication

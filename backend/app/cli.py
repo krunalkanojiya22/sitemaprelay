@@ -9,13 +9,15 @@ from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import identity, schemas
+from app import identity, installation, schemas
 from app.config import get_settings
+from app.crawl.fetch import Fetcher
 from app.db import get_engine
 from app.embeddings import Embedder
 from app.errors import ApiError
 from app.evaluate import evaluate
-from app.models import User
+from app.localproof import local_fetcher
+from app.models import Site, User
 from app.security import hash_password, normalize_email
 
 
@@ -92,6 +94,25 @@ def evaluate_search(db: Session, args) -> None:
     print(json.dumps(report, indent=2))
 
 
+def check_installation(db: Session, args) -> None:
+    settings = get_settings()
+    site = db.scalar(select(Site).where(Site.site_key == args.site_key, Site.status == "active"))
+    if site is None:
+        raise SystemExit("no active site with that key")
+    timeout = settings.install_check_timeout_seconds
+    fetcher = local_fetcher(args.via, timeout) if args.via else Fetcher(timeout=timeout)
+    site = installation.run(db, settings, fetcher, site.id)
+    db.commit()
+    report = installation.view(settings, site)
+    if args.via:
+        print(f"LOCAL PROOF: {report.endpoint_template} was served by {args.via}")
+    for finding in report.findings:
+        print(f"{'ok  ' if finding.passed else 'FAIL'} {finding.check}: {finding.message}")
+    print(f"installation {report.status}")
+    if report.status != "passed":
+        raise SystemExit(1)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -117,6 +138,11 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--site-key", required=True)
     ev.add_argument("--min-similarity", type=float)
     ev.set_defaults(run=evaluate_search)
+
+    ci = commands.add_parser("check-installation", help="check a website's agent search setup")
+    ci.add_argument("--site-key", required=True)
+    ci.add_argument("--via", help="local copy of the website to use instead (pilot proof)")
+    ci.set_defaults(run=check_installation)
     return parser
 
 

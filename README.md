@@ -3,8 +3,9 @@
 Makes a website searchable for people and AI agents from its sitemap. The build order is in
 [plans/V1-DEVELOPMENT-PLAN.md](plans/V1-DEVELOPMENT-PLAN.md).
 
-**Status: Phase 3 (search).** Accounts, DNS verification, indexing, a hosted search page and
-a JSON search API with optional semantic ranking work. Agent installation is not built yet.
+**Status: Phase 4 (agent installation).** Accounts, DNS verification, indexing, search, a
+Markdown API for agents, install snippets and installation checks work. The release phase is
+not done.
 
 ## Requirements
 
@@ -37,7 +38,8 @@ Sign in, open **Operator**, create a workspace and send the owner the one-time l
 | `backend/` | FastAPI app, worker, CLI, Alembic migrations, tests |
 | `frontend/` | React dashboard (Vite, Tailwind, shadcn/ui) |
 | `docker/` | Worker network firewall |
-| `docs/` | Access rules, contract policy, [indexing](docs/indexing.md), [search](docs/search.md), operations, phase evidence |
+| `docs/` | Access rules, contract policy, [indexing](docs/indexing.md), [search](docs/search.md), [installation](docs/installation.md), operations, phase evidence |
+| `scripts/` | Test agent and latency measurement |
 | `eval/` | Judged search queries |
 
 For frontend development, run the stack, add `EXTRA_ALLOWED_ORIGINS=http://localhost:5173`

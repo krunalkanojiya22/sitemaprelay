@@ -204,6 +204,38 @@ class SearchResponse(BaseModel):
     results: list[SearchResult]
 
 
+class Snippet(BaseModel):
+    id: Literal["head", "nextjs", "nginx"]
+    label: str
+    filename: str
+    code: str
+    note: str
+
+
+class InstallationFinding(BaseModel):
+    check: Literal[
+        "homepage",
+        "tags",
+        "method",
+        "endpoint",
+        "documentation",
+        "route",
+        "content_type",
+        "results",
+    ]
+    passed: bool
+    message: str
+
+
+class Installation(BaseModel):
+    endpoint_template: str
+    documentation_url: str
+    snippets: list[Snippet]
+    status: Literal["not_checked", "passed", "failed"]
+    checked_at: datetime | None
+    findings: list[InstallationFinding]
+
+
 class SearchInfo(BaseModel):
     passages: int
     embedded_passages: int

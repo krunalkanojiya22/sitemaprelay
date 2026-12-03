@@ -1,0 +1,22 @@
+{
+  "endpoint_template": "https://example.com/.well-known/search?q={query}",
+  "documentation_url": "https://relay.example.com/docs/agent-search",
+  "snippets": [
+    {
+      "id": "head",
+      "label": "Discovery tags",
+      "filename": "<head>",
+      "code": "<meta name=\"agent:method\" content=\"GET\">",
+      "note": "Add to every page head."
+    }
+  ],
+  "status": "failed",
+  "checked_at": "2026-11-30T10:00:00Z",
+  "findings": [
+    {
+      "check": "tags",
+      "passed": false,
+      "message": "The homepage has no agent:endpoint tag."
+    }
+  ]
+}

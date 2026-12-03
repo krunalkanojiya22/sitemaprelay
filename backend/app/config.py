@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     search_limit_per_caller: int = 60
     search_limit_per_site: int = 600
 
+    # Where customer proxies reach this service, if not at PUBLIC_ORIGIN.
+    proxy_upstream_origin: str = ""
+    install_check_timeout_seconds: float = 10.0
+
     hybrid_enabled: bool = True
     ollama_url: str = "http://ollama:11434"
     # One active model configuration. Changing the dimension needs a migration.

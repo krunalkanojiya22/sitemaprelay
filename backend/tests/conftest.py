@@ -73,6 +73,7 @@ def app(clean, settings, web, ollama):
     application = create_app(settings)
     application.state.txt_lookup = web.txt_lookup
     application.state.embedder = Embedder(settings, ollama.transport)
+    application.state.fetcher = web.fetcher()
     return application
 
 

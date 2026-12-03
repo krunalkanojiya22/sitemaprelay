@@ -5,6 +5,7 @@ import { api, type SiteDetail } from "@/api/client"
 import { ActionButton } from "@/components/action-button"
 import { ConfirmButton } from "@/components/confirm-button"
 import { HostsCard, VerificationCard } from "@/components/site-hosts"
+import { InstallCard } from "@/components/site-install"
 import { SearchCard } from "@/components/site-search"
 import { SettingsCard } from "@/components/site-settings"
 import { SyncPanel } from "@/components/site-sync"
@@ -86,6 +87,7 @@ export function SitePage() {
         <VerificationCard base={base} host={primary} onChange={reload} />
       )}
       {site.verified_at && site.status !== "deleting" && <SearchCard detail={data} />}
+      {site.status === "active" && <InstallCard key={site.origin} base={base} />}
       {site.verified_at && <SyncPanel base={base} detail={data} onChange={reload} />}
       {site.status !== "deleting" && (
         <>

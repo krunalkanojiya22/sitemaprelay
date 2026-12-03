@@ -491,6 +491,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/sites/{site_key}/agent-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same retrieval as publicSearch, as Markdown for agents */
+        get: operations["agentSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/installation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discovery tags, proxy snippets and the last installation check */
+        get: operations["getInstallation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspace_id}/sites/{site_id}/installation/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fetch the homepage and the well-known route and report what is wrong */
+        post: operations["checkInstallation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -675,6 +726,32 @@ export interface components {
             hybrid_searches: number;
             keyword_searches: number;
             fallbacks: number;
+        };
+        Snippet: {
+            /** @enum {string} */
+            id: "head" | "nextjs" | "nginx";
+            label: string;
+            filename: string;
+            code: string;
+            note: string;
+        };
+        /** @description One check; message says what to do when it failed. */
+        InstallationFinding: {
+            /** @enum {string} */
+            check: "homepage" | "tags" | "method" | "endpoint" | "documentation" | "route" | "content_type" | "results";
+            passed: boolean;
+            message: string;
+        };
+        /** @enum {string} */
+        InstallationStatus: "not_checked" | "passed" | "failed";
+        Installation: {
+            endpoint_template: string;
+            /** Format: uri */
+            documentation_url: string;
+            snippets: components["schemas"]["Snippet"][];
+            status: components["schemas"]["InstallationStatus"];
+            checked_at: components["schemas"]["Timestamp"] | null;
+            findings: components["schemas"]["InstallationFinding"][];
         };
         /** @description page_count counts canonical pages. */
         SiteDetail: {
@@ -1815,6 +1892,93 @@ export interface operations {
             422: components["responses"]["Error"];
             429: components["responses"]["Error"];
             503: components["responses"]["Error"];
+        };
+    };
+    agentSearch: {
+        parameters: {
+            query: {
+                /** @description 1 to 256 characters after trimming */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                site_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Markdown results */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
+                };
+            };
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    getInstallation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Installation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installation"];
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    checkInstallation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["Csrf"];
+            };
+            path: {
+                workspace_id: components["parameters"]["WorkspaceId"];
+                site_id: components["parameters"]["SiteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Installation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Installation"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
         };
     };
 }

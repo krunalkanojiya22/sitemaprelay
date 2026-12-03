@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SitemapRelay API
-  version: 1.2.0
+  version: 1.3.0
   description: |
     Authoritative contract for SitemapRelay. Change this file first (see docs/api-contract.md).
 
@@ -509,6 +509,48 @@ paths:
         "422": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
+  /api/public/sites/{site_key}/agent-search:
+    get:
+      operationId: agentSearch
+      summary: The same retrieval as publicSearch, as Markdown for agents
+      parameters:
+        - { name: site_key, in: path, required: true, schema: { type: string } }
+        - { name: q, in: query, required: true, description: 1 to 256 characters after trimming, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 20, default: 5 } }
+      responses:
+        "200": { description: Markdown results, content: { text/markdown: { schema: { type: string } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/installation:
+    get:
+      operationId: getInstallation
+      summary: Discovery tags, proxy snippets and the last installation check
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+      responses:
+        "200": { description: Installation, content: { application/json: { schema: { $ref: "#/components/schemas/Installation" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/workspaces/{workspace_id}/sites/{site_id}/installation/check:
+    post:
+      operationId: checkInstallation
+      summary: Fetch the homepage and the well-known route and report what is wrong
+      parameters:
+        - { $ref: "#/components/parameters/WorkspaceId" }
+        - { $ref: "#/components/parameters/SiteId" }
+        - { $ref: "#/components/parameters/Csrf" }
+      responses:
+        "200": { description: Installation, content: { application/json: { schema: { $ref: "#/components/schemas/Installation" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
 components:
   parameters:
     Csrf: { name: X-CSRF-Token, in: header, required: true, schema: { type: string } }
@@ -765,6 +807,37 @@ components:
         hybrid_searches: { type: integer, minimum: 0 }
         keyword_searches: { type: integer, minimum: 0 }
         fallbacks: { type: integer, minimum: 0 }
+    Snippet:
+      type: object
+      additionalProperties: false
+      required: [id, label, filename, code, note]
+      properties:
+        id: { type: string, enum: [head, nextjs, nginx] }
+        label: { type: string }
+        filename: { type: string }
+        code: { type: string }
+        note: { type: string }
+    InstallationFinding:
+      type: object
+      additionalProperties: false
+      description: One check; message says what to do when it failed.
+      required: [check, passed, message]
+      properties:
+        check: { type: string, enum: [homepage, tags, method, endpoint, documentation, route, content_type, results] }
+        passed: { type: boolean }
+        message: { type: string }
+    InstallationStatus: { type: string, enum: [not_checked, passed, failed] }
+    Installation:
+      type: object
+      additionalProperties: false
+      required: [endpoint_template, documentation_url, snippets, status, checked_at, findings]
+      properties:
+        endpoint_template: { type: string }
+        documentation_url: { type: string, format: uri }
+        snippets: { type: array, items: { $ref: "#/components/schemas/Snippet" } }
+        status: { $ref: "#/components/schemas/InstallationStatus" }
+        checked_at: { oneOf: [ { $ref: "#/components/schemas/Timestamp" }, { type: "null" } ] }
+        findings: { type: array, items: { $ref: "#/components/schemas/InstallationFinding" } }
     SiteDetail:
       type: object
       additionalProperties: false

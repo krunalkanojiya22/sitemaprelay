@@ -6,7 +6,7 @@ from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 
 # Paths owned by the server. The single-page app fallback must never answer them.
-RESERVED = ("api", ".well-known", "healthz", "readyz", "assets")
+RESERVED = ("api", ".well-known", "healthz", "readyz", "assets", "docs")
 
 
 def mount_frontend(app: FastAPI, static_dir: Path) -> None:
